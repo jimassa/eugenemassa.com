@@ -228,6 +228,8 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
 .panel { background: var(--page); width: min(760px, 100%); max-height: calc(100% - env(safe-area-inset-top, 0px) - 24px); overflow-y: auto; border-radius: 18px 18px 0 0; padding-block: 18px calc(24px + env(safe-area-inset-bottom, 0px)); }
 .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .panel-head h2 { margin: 0; font: 600 16px var(--f-brand); letter-spacing: 0.1em; color: var(--ink); }
+.head-btns { display: flex; gap: 8px; }
+.go-today { background: var(--gold); border: 0; color: #17181b; border-radius: 999px; padding: 8px 14px; font: 600 13px var(--f-ui); cursor: pointer; min-height: 36px; }
 .close { background: var(--chip); border: 0; color: var(--ink); border-radius: 999px; padding: 8px 14px; font: 500 13px var(--f-ui); cursor: pointer; min-height: 36px; }
 .mtabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: thin; }
 .mtabs button { flex: none; font: 500 13px var(--f-ui); text-transform: capitalize; border: 1px solid var(--rule); background: var(--page); color: var(--ink); border-radius: 999px; padding: 6px 12px; cursor: pointer; min-height: 34px; }
@@ -317,7 +319,7 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
 
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title">
   <div class="panel gutter">
-    <div class="panel-head"><h2 id="sheet-title">CALENDAR</h2><button class="close" type="button" id="b-close">Close</button></div>
+    <div class="panel-head"><h2 id="sheet-title">CALENDAR</h2><div class="head-btns"><button class="go-today" type="button" id="b-gotoday">Today</button><button class="close" type="button" id="b-close">Close</button></div></div>
     <div class="mtabs" id="mtabs" role="group" aria-label="Months"></div>
     <ol class="days" id="days"></ol>
   </div>
@@ -542,6 +544,7 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
   $("b-theme").addEventListener("click", () => { document.documentElement.dataset.theme = curTheme() === "dark" ? "light" : "dark"; store("apgr-theme", curTheme()); showTheme(); });
   $("b-cal").addEventListener("click", () => openCal());
   $("b-close").addEventListener("click", closeCal);
+  $("b-gotoday").addEventListener("click", () => { closeCal(); go(resolveToday()); });
   $("sheet").addEventListener("click", (ev) => { if (ev.target === $("sheet")) closeCal(); });
   $("sheet").addEventListener("keydown", (ev) => { if (ev.key === "Escape") closeCal(); });
   $("b-size").addEventListener("click", () => { sizeIx = (sizeIx + 1) % SIZES.length; applySize(); store("apgr-en-size", String(sizeIx)); });
