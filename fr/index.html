@@ -564,5 +564,25 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
 })();
 </script>
 
+<script>
+window.goatcounter = { no_onload: true, path: function () {
+  var h = location.hash.replace(/^#/, "");
+  return location.pathname + (/^jour-\d\d-\d\d$/.test(h) ? h : "");
+} };
+(function () {
+  var last = null;
+  window.__gcHit = function () {
+    var gc = window.goatcounter, p = gc.path();
+    if (p === last || typeof gc.count !== "function") return;
+    last = p; gc.count({ path: p });
+  };
+  ["pushState", "replaceState"].forEach(function (m) {
+    var orig = history[m];
+    history[m] = function () { var r = orig.apply(this, arguments); setTimeout(window.__gcHit, 300); return r; };
+  });
+  window.addEventListener("hashchange", function () { setTimeout(window.__gcHit, 300); });
+})();
+</script>
+<script data-goatcounter="https://eugenemassa.goatcounter.com/count" async src="https://gc.zgo.at/count.js" onload="setTimeout(window.__gcHit, 300)"></script>
 </body>
 </html>
