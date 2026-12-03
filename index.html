@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pasteur Eugène Massa</title>
+<meta name="description" content="Les méditations quotidiennes du Pasteur Eugène Massa : Aux pieds du Grand Roi. The daily meditations of Pastor Eugène Massa: At the Feet of the Great King.">
+<meta name="theme-color" content="#faf7f0">
+<link rel="icon" type="image/png" sizes="32x32" href="fr/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="fr/icons/apple-touch-icon.png">
+<style>
+@font-face { font-family: 'Cinzel'; font-style: normal; font-weight: 500; font-display: swap; src: url('fr/fonts/Cinzel-500.ttf') format('truetype'); }
+@font-face { font-family: 'Cinzel'; font-style: normal; font-weight: 600; font-display: swap; src: url('fr/fonts/Cinzel-600.ttf') format('truetype'); }
+@font-face { font-family: 'EB Garamond'; font-style: italic; font-weight: 400; font-display: swap; src: url('fr/fonts/EBGaramond-400-italic.ttf') format('truetype'); }
+@font-face { font-family: 'EB Garamond'; font-style: italic; font-weight: 500; font-display: swap; src: url('fr/fonts/EBGaramond-500-italic.ttf') format('truetype'); }
+@font-face { font-family: 'EB Garamond'; font-style: normal; font-weight: 400; font-display: swap; src: url('fr/fonts/EBGaramond-400.ttf') format('truetype'); }
+@font-face { font-family: 'EB Garamond'; font-style: normal; font-weight: 500; font-display: swap; src: url('fr/fonts/EBGaramond-500.ttf') format('truetype'); }
+@font-face { font-family: 'EB Garamond'; font-style: normal; font-weight: 600; font-display: swap; src: url('fr/fonts/EBGaramond-600.ttf') format('truetype'); }
+:root { --f-brand: "Cinzel", Georgia, serif; --f-read: "EB Garamond", Garamond, Georgia, serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #faf7f0; color: #3a352c; }
+body { min-height: 100vh; font-family: var(--f-read); display: flex; align-items: center; justify-content: center;
+  padding: calc(32px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(32px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background: radial-gradient(120% 80% at 50% 0%, #fdfbf6 0%, #f6f1e6 55%, #efe7d6 100%); }
+/* Book cover, drawn to scale: 148 x 210 mm, every size in cqw so it scales with its width */
+.cover { container-type: inline-size; width: 100%; aspect-ratio: 559 / 794; position: relative; overflow: hidden; background: #1f2226; color: #f1ead8; border-radius: 3px; box-shadow: 0 2px 4px rgba(0,0,0,0.3), 0 18px 40px rgba(0,0,0,0.35); }
+.cover .slat { position: absolute; top: 0; bottom: 0; width: 6.1cqw; }
+.cover .slat.l { left: 0; background: repeating-linear-gradient(90deg, #4a2514 0 0.9cqw, #2c150b 0.9cqw 1.25cqw); }
+.cover .slat.r { right: 0; background: repeating-linear-gradient(90deg, #2c150b 0 0.36cqw, #4a2514 0.36cqw 1.25cqw); }
+.cover .in { position: absolute; top: 0; bottom: 0; left: 6.1cqw; right: 6.1cqw; padding: 12.5cqw 7.2cqw 11.4cqw; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.cover .author { font: 600 2.5cqw var(--f-brand); letter-spacing: 0.24em; color: #d0b570; margin: 0; }
+.cover .mid { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5cqw; width: 100%; }
+.cover .crown { width: 9.7cqw; height: auto; }
+.cover h2 { margin: 0; width: 100%; font-family: var(--f-brand); font-weight: 600; color: #d0b570; line-height: 1; }
+.cover h2 .a { display: block; font-size: 9.3cqw; letter-spacing: 0.04em; }
+.cover h2 .du { display: flex; align-items: center; gap: 2.5cqw; margin: 2.5cqw 0 2.1cqw; font-size: 3.6cqw; font-weight: 500; letter-spacing: 0.2em; }
+.cover h2 .du::before, .cover h2 .du::after { content: ""; flex: 1; height: 1px; background: #d0b570; }
+.cover h2 .b { display: block; font-size: 10.7cqw; letter-spacing: 0.03em; }
+.cover .line { width: 100%; height: 1px; background: #d0b570; }
+.cover .tag { margin: 0; font: 500 1.88cqw var(--f-brand); letter-spacing: 0.16em; color: #c9bfa6; }
+.cover .sub { margin: 1.8cqw 0 0; font: italic 400 3.94cqw var(--f-read); color: #f1ead8; }
+.cover .low { display: flex; flex-direction: column; align-items: center; gap: 3.9cqw; }
+.cover .plaque { border: 1px solid #d0b570; background: #121316; padding: 2.9cqw 4.6cqw; max-width: 53.7cqw; }
+.cover .plaque p { margin: 0; font: 500 2.33cqw/1.55 var(--f-brand); letter-spacing: 0.06em; color: #f1ead8; }
+.cover .plaque small { display: block; margin-top: 1.4cqw; font: 400 1.88cqw var(--f-brand); letter-spacing: 0.14em; color: #d0b570; }
+.cover .vol { margin: 0; font: 600 2.5cqw var(--f-brand); letter-spacing: 0.2em; color: #f1ead8; }
+.cover .vol i { font-style: normal; color: #d0b570; }
+
+main { width: min(880px, 100%); display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 48px; align-items: center; }
+.c { width: 100%; max-width: 300px; justify-self: center; }
+.c .cover { box-shadow: 0 2px 4px rgba(60,45,20,0.18), 0 18px 40px rgba(60,45,20,0.22); }
+.eyebrow { margin: 0 0 12px; font: 600 12px var(--f-brand); letter-spacing: 0.22em; color: #8a6d2c; }
+h1 { margin: 0 0 4px; font: 500 clamp(30px, 5vw, 42px)/1.1 var(--f-read); color: #1d1c20; }
+h1 + .sub { margin: 0 0 18px; font: italic 400 clamp(20px, 3vw, 24px)/1.25 var(--f-read); color: #8a6d2c; }
+p.lead { margin: 0 0 6px; font-size: 19px; line-height: 1.5; color: #4d4a52; max-width: 32em; }
+.langs { display: grid; gap: 12px; max-width: 420px; }
+.lang { display: grid; gap: 2px; padding: 16px 20px; border-radius: 14px; text-decoration: none; border: 1px solid #cbbf9f; color: #1d1c20; }
+.lang b { font: 600 15px var(--f-brand); letter-spacing: 0.08em; }
+.lang span { font-size: 16px; color: #5d5a63; }
+a.lang { background: #d0b570; border-color: #d0b570; color: #17181b; }
+a.lang span { color: #3a3120; }
+a.lang:hover { background: #e0c886; }
+a.lang.en { background: #fffdf8; border-color: #cbbf9f; color: #1d1c20; }
+a.lang.en span { color: #5d5a63; }
+a.lang.en:hover { border-color: #a8853c; background: #fffdf8; }
+p.lead.en { margin-bottom: 26px; font-style: italic; color: #6b6658; }
+a.lang:focus-visible { outline: 2px solid #1d1c20; outline-offset: 3px; }
+div.lang { opacity: 0.75; }
+@media (max-width: 680px) { main { grid-template-columns: minmax(0, 1fr); gap: 28px; text-align: center; } .c { max-width: 230px; } .langs { margin: 0 auto; } p.lead { margin-inline: auto; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="c">
+  <div class="cover" role="img" aria-label="Couverture du livre Aux pieds du Grand Roi, Pasteur Eugène Massa">
+    <div class="slat l"></div><div class="slat r"></div>
+    <div class="in">
+      <p class="author">PASTEUR EUGÈNE MASSA</p>
+      <div class="mid">
+        <svg class="crown" viewBox="0 0 54 50" aria-hidden="true"><path d="M27 2 V12 M22 6.5 H32" stroke="#d0b570" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M6 22 L15 34 L27 16 L39 34 L48 22 L45 42 H9 Z" fill="#d0b570"/><rect x="9" y="44" width="36" height="4" rx="1" fill="#d0b570"/><circle cx="6" cy="21" r="2.6" fill="#d0b570"/><circle cx="48" cy="21" r="2.6" fill="#d0b570"/><circle cx="27" cy="15" r="2.6" fill="#d0b570"/></svg>
+        <h2><span class="a">AUX PIEDS</span><span class="du">DU</span><span class="b">GRAND ROI</span></h2>
+        <div class="line"></div>
+        <p class="tag">ENSEIGNEMENT · ÉDIFICATION · ÉQUIPEMENT · ADORATION</p>
+        <p class="sub">Méditations quotidiennes</p>
+      </div>
+      <div class="low">
+        <div class="plaque"><p>TA PAROLE EST UNE LAMPE À MES PIEDS, ET UNE LUMIÈRE SUR MON SENTIER.</p><small>PSAUME 119:105</small></div>
+        <p class="vol">366 MÉDITATIONS</p>
+      </div>
+    </div>
+  </div>
+</div>
+  <div>
+    <p class="eyebrow">PASTEUR · PASTOR EUGÈNE MASSA</p>
+    <h1>Aux pieds du Grand Roi</h1>
+    <p class="sub" lang="en">At the Feet of the Great King</p>
+    <p class="lead">Ses méditations quotidiennes, une pour chaque jour de l'année, avec sa voix à un clic.</p>
+    <p class="lead en" lang="en">His daily meditations, one for every day of the year.</p>
+    <div class="langs">
+      <a class="lang" href="fr/"><b>FRANÇAIS</b><span>Lire les méditations · 366 jours</span></a>
+      <a class="lang en" href="en/"><b>ENGLISH</b><span>Read the meditations · 366 days (preview)</span></a>
+    </div>
+  </div>
+</main>
+</body>
+</html>

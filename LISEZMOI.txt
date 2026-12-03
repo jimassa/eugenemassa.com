@@ -1,0 +1,12 @@
+Aux pieds du Grand Roi — site du lecteur quotidien
+
+Ce dossier est le site eugenemassa.com : la page d'accueil à la racine, le lecteur français dans fr/.
+Pour le mettre en ligne gratuitement :
+1. Ouvrir https://app.netlify.com/drop (créer un compte gratuit si demandé).
+2. Glisser ce dossier entier dans la page.
+3. Netlify donne une adresse (par exemple https://aux-pieds-du-grand-roi.netlify.app) ;
+   on peut la renommer dans les réglages du site.
+Autres hébergeurs possibles : GitHub Pages, Cloudflare Pages (même principe : publier le dossier tel quel).
+
+Sur un téléphone : ouvrir l'adresse, puis « Ajouter à l'écran d'accueil ».
+Après la première ouverture, le lecteur fonctionne aussi sans Internet.

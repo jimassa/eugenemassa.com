@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aux pieds du Grand Roi</title>
+<meta name="description" content="Méditations quotidiennes du Pasteur Eugène Massa, une pour chaque jour de l'année.">
+<meta name="theme-color" content="#17181b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Grand Roi">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="entries.json" as="fetch" crossorigin>
+<style>html, body { margin: 0; } [hidden] { display: none !important; }</style>
+</head>
+<body>
+<script>try { var t = localStorage.getItem("apgr-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; else document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } catch (e) {}</script>
+<style>
+@font-face { font-family: 'Cinzel'; font-style: normal; font-weight: 500; font-display: swap; src: url('fonts/Cinzel-500.ttf') format('truetype'); }
+@font-face { font-family: 'Cinzel'; font-style: normal; font-weight: 600; font-display: swap; src: url('fonts/Cinzel-600.ttf') format('truetype'); }
+@font-face { font-family: 'EB Garamond'; font-style: italic; font-weight: 400; font-display: swap; src: url('fonts/EBGaramond-400-italic.ttf') format('truetype'); }
+@font-face { font-family: 'EB Garamond'; font-style: italic; font-weight: 500; font-display: swap; src: url('fonts/EBGaramond-500-italic.ttf') format('truetype'); }
+@font-face { font-family: 'EB Garamond'; font-style: normal; font-weight: 400; font-display: swap; src: url('fonts/EBGaramond-400.ttf') format('truetype'); }
+@font-face { font-family: 'EB Garamond'; font-style: normal; font-weight: 500; font-display: swap; src: url('fonts/EBGaramond-500.ttf') format('truetype'); }
+@font-face { font-family: 'EB Garamond'; font-style: normal; font-weight: 600; font-display: swap; src: url('fonts/EBGaramond-600.ttf') format('truetype'); }
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+/* Layout: a home page opens on the book cover (drawn from his set: charcoal, gold capitals, crown, wood slats) beside today's meditation; below, the week ahead, search, the months and the programme. Each day reads in one column under a charcoal band; a calendar sheet slides over for choosing a day. */
+:root {
+  --set: #1f2226;
+  --set-deep: #17181b;
+  --gold: #d0b570;
+  --gold-ink: #7a6128;
+  --page: #ffffff;
+  --ink: #1d1c20;
+  --ink-soft: #5d5a63;
+  --rule: #e4e1da;
+  --chip: #f3f1ec;
+  --done: #3f7a55;
+  --f-brand: "Cinzel", "Trajan Pro", Georgia, serif;
+  --f-read: "EB Garamond", Garamond, Georgia, "Times New Roman", serif;
+  --f-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --read-size: 20px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --page: #141518; --ink: #ece8de; --ink-soft: #a7a197; --rule: #2c2d31; --chip: #202126; --gold-ink: #d0b570; --done: #7cc497; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --page: #141518; --ink: #ece8de; --ink-soft: #a7a197; --rule: #2c2d31; --chip: #202126; --gold-ink: #d0b570; --done: #7cc497; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { background: var(--page); color: var(--ink); }
+body { font-family: var(--f-ui); font-size: 15px; line-height: 1.5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--set-deep); }
+.gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 900px; margin: 0 auto; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* Top bar */
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--set-deep); border-bottom: 1px solid #2f2b24; }
+.bar-in { max-width: 900px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding-block: 10px; }
+.brand { display: flex; align-items: center; gap: 9px; color: var(--gold); text-decoration: none; min-width: 0; flex: 1 1 auto; }
+.brand svg { width: 22px; height: 21px; flex: none; }
+.brand span { font: 600 13px/1.2 var(--f-brand); letter-spacing: 0.12em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tool {
+  font: 500 13px var(--f-ui); color: #efe8d6; background: transparent; border: 1px solid #4a4335; border-radius: 999px;
+  padding: 7px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; white-space: nowrap;
+}
+.tool svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
+.tool:hover { border-color: var(--gold); color: #fff; }
+@media (max-width: 430px) { .tool .lbl { display: none; } .tool { padding: 7px 10px; } .brand span { white-space: normal; font-size: 12px; line-height: 1.25; } }
+
+/* Book cover, drawn to scale: 148 x 210 mm, every size in cqw so it scales with its width */
+.cover { container-type: inline-size; width: 100%; aspect-ratio: 559 / 794; position: relative; overflow: hidden; background: #1f2226; color: #f1ead8; border-radius: 3px; box-shadow: 0 2px 4px rgba(0,0,0,0.3), 0 18px 40px rgba(0,0,0,0.35); }
+.cover .slat { position: absolute; top: 0; bottom: 0; width: 6.1cqw; }
+.cover .slat.l { left: 0; background: repeating-linear-gradient(90deg, #4a2514 0 0.9cqw, #2c150b 0.9cqw 1.25cqw); }
+.cover .slat.r { right: 0; background: repeating-linear-gradient(90deg, #2c150b 0 0.36cqw, #4a2514 0.36cqw 1.25cqw); }
+.cover .in { position: absolute; top: 0; bottom: 0; left: 6.1cqw; right: 6.1cqw; padding: 12.5cqw 7.2cqw 11.4cqw; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.cover .author { font: 600 2.5cqw var(--f-brand); letter-spacing: 0.24em; color: #d0b570; margin: 0; }
+.cover .mid { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5cqw; width: 100%; }
+.cover .crown { width: 9.7cqw; height: auto; }
+.cover h2 { margin: 0; width: 100%; font-family: var(--f-brand); font-weight: 600; color: #d0b570; line-height: 1; }
+.cover h2 .a { display: block; font-size: 9.3cqw; letter-spacing: 0.04em; }
+.cover h2 .du { display: flex; align-items: center; gap: 2.5cqw; margin: 2.5cqw 0 2.1cqw; font-size: 3.6cqw; font-weight: 500; letter-spacing: 0.2em; }
+.cover h2 .du::before, .cover h2 .du::after { content: ""; flex: 1; height: 1px; background: #d0b570; }
+.cover h2 .b { display: block; font-size: 10.7cqw; letter-spacing: 0.03em; }
+.cover .line { width: 100%; height: 1px; background: #d0b570; }
+.cover .tag { margin: 0; font: 500 1.88cqw var(--f-brand); letter-spacing: 0.16em; color: #c9bfa6; }
+.cover .sub { margin: 1.8cqw 0 0; font: italic 400 3.94cqw var(--f-read); color: #f1ead8; }
+.cover .low { display: flex; flex-direction: column; align-items: center; gap: 3.9cqw; }
+.cover .plaque { border: 1px solid #d0b570; background: #121316; padding: 2.9cqw 4.6cqw; max-width: 53.7cqw; }
+.cover .plaque p { margin: 0; font: 500 2.33cqw/1.55 var(--f-brand); letter-spacing: 0.06em; color: #f1ead8; }
+.cover .plaque small { display: block; margin-top: 1.4cqw; font: 400 1.88cqw var(--f-brand); letter-spacing: 0.14em; color: #d0b570; }
+.cover .vol { margin: 0; font: 600 2.5cqw var(--f-brand); letter-spacing: 0.2em; color: #f1ead8; }
+.cover .vol i { font-style: normal; color: #d0b570; }
+
+/* Home */
+.hero { background: radial-gradient(120% 90% at 30% 0%, #2a2d33 0%, #1f2226 45%, #17181b 100%); color: #f1ead8; }
+.hero-in { padding-block: 36px 40px; display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 40px; align-items: center; }
+.hero-cover { width: 100%; max-width: 300px; justify-self: center; }
+.hero-text { display: grid; gap: 14px; min-width: 0; }
+.eyebrow { margin: 0; font: 600 12px var(--f-brand); letter-spacing: 0.22em; color: var(--gold); }
+.hero h1 { margin: 0; font: 500 clamp(28px, 5vw, 40px)/1.12 var(--f-read); color: #fbf7ec; text-wrap: balance; }
+.hero p.lead { margin: 0; font: 400 18px/1.5 var(--f-read); color: #ddd5c3; max-width: 34em; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 9px; text-decoration: none; border-radius: 999px; min-height: 44px; padding: 11px 18px;
+  font: 600 14px var(--f-ui); cursor: pointer; border: 1px solid transparent;
+}
+.btn.gold { background: var(--gold); color: #17181b; }
+.btn.gold:hover { background: #e0c886; }
+.btn.ghost { color: #efe8d6; border-color: #5a513f; background: transparent; }
+.btn.ghost:hover { border-color: var(--gold); }
+.btn svg { width: 12px; height: 13px; fill: currentColor; }
+@media (max-width: 680px) {
+  .hero-in { grid-template-columns: minmax(0, 1fr); gap: 26px; padding-block: 28px 32px; text-align: center; }
+  .hero-cover { max-width: 230px; }
+  .hero-text { justify-items: center; }
+  .actions { justify-content: center; }
+}
+
+.section { padding-block: 34px 6px; }
+.section h2.h { margin: 0 0 14px; font: 600 14px var(--f-brand); letter-spacing: 0.16em; color: var(--gold-ink); display: flex; align-items: center; gap: 12px; }
+.section h2.h::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+
+.today { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 22px; align-items: start; border: 1px solid var(--rule); border-radius: 14px; padding: 22px; text-decoration: none; color: var(--ink); }
+.today:hover { border-color: var(--gold); }
+.today .dt { font-family: var(--f-brand); color: var(--gold-ink); text-align: center; min-width: 64px; }
+.today .dt b { display: block; font-size: 40px; font-weight: 600; line-height: 1; }
+.today .dt span { display: block; font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; margin-top: 4px; }
+.today h3 { margin: 0 0 4px; font: 600 24px/1.2 var(--f-read); text-wrap: balance; }
+.today .ref { margin: 0 0 10px; font: 500 12px var(--f-brand); letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-ink); }
+.today .verse { margin: 0; font: italic 400 18px/1.5 var(--f-read); color: var(--ink-soft); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.today .go { margin-top: 12px; display: inline-flex; font: 600 13.5px var(--f-ui); color: var(--gold-ink); }
+@media (max-width: 480px) { .today { grid-template-columns: minmax(0, 1fr); text-align: center; } }
+
+.week { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.row { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) 1.4em; gap: 12px; align-items: baseline; padding: 10px 8px; border-radius: 8px; text-decoration: none; color: var(--ink); }
+.row:hover { background: var(--chip); }
+.row .d { font: 500 12.5px var(--f-ui); color: var(--ink-soft); text-transform: capitalize; font-variant-numeric: tabular-nums; }
+.row .t { font: 400 18px/1.3 var(--f-read); }
+.row .t em { display: block; font: normal 400 12px var(--f-ui); color: var(--ink-soft); }
+.row .ck { color: var(--done); font-size: 14px; text-align: right; }
+
+.search { display: flex; gap: 8px; align-items: center; border: 1px solid var(--rule); border-radius: 999px; padding: 4px 6px 4px 16px; background: var(--page); }
+.search:focus-within { border-color: var(--gold); }
+.search svg { width: 16px; height: 16px; stroke: var(--ink-soft); fill: none; stroke-width: 2; flex: none; }
+.search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font: 400 17px var(--f-read); padding: 10px 0; }
+.hint { margin: 8px 4px 0; font-size: 12.5px; color: var(--ink-soft); }
+.results { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 2px; }
+
+.months { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 560px) { .months { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.month {
+  display: grid; gap: 6px; padding: 14px 12px; border: 1px solid var(--rule); border-radius: 12px; background: var(--page); color: var(--ink);
+  text-align: left; cursor: pointer; font: inherit; min-width: 0;
+}
+.month:hover { border-color: var(--gold); }
+.month b { font: 600 13px var(--f-brand); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); }
+.month .meter { height: 3px; border-radius: 2px; background: var(--rule); overflow: hidden; }
+.month .meter span { display: block; height: 100%; background: var(--gold); }
+.month small { font-size: 11.5px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.month.now { border-color: var(--gold); }
+.month:disabled { opacity: 0.5; cursor: default; }
+.days .soon { padding: 18px 8px; color: var(--ink-soft); font: italic 400 17px var(--f-read); }
+.col a.niv { color: var(--gold-ink); font-style: normal; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.preview { background: var(--gold); color: #17181b; text-align: center; font: 600 13px var(--f-ui); padding-block: 8px; }
+
+.about { margin-top: 34px; background: var(--set); color: #ddd5c3; }
+.about-in { padding-block: 34px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 32px; align-items: center; }
+.about h2 { margin: 0 0 10px; font: 600 14px var(--f-brand); letter-spacing: 0.16em; color: var(--gold); }
+.about p { margin: 0 0 10px; font: 400 17px/1.55 var(--f-read); }
+.about .tagline { font: 500 11.5px var(--f-brand); letter-spacing: 0.16em; color: #c9bfa6; }
+.plaque2 { border: 1px solid var(--gold); background: #121316; padding: 18px 22px; text-align: center; }
+.plaque2 p { margin: 0; font: 500 13.5px/1.6 var(--f-brand); letter-spacing: 0.06em; color: #f1ead8; }
+.plaque2 small { display: block; margin-top: 8px; font: 400 11px var(--f-brand); letter-spacing: 0.14em; color: var(--gold); }
+@media (max-width: 640px) { .about-in { grid-template-columns: minmax(0, 1fr); } }
+
+/* Day band */
+.band { background: var(--set); color: #f1ead8; border-bottom: 1px solid #2f2b24; }
+.band-in { max-width: 760px; margin: 0 auto; padding-block: 34px 30px; text-align: center; display: grid; gap: 10px; justify-items: center; }
+.date { font-family: var(--f-brand); color: var(--gold); display: grid; gap: 2px; }
+.date b { font-weight: 600; font-size: 54px; line-height: 1; }
+.date b small { font-size: 0.42em; vertical-align: super; }
+.date span { font-size: 14px; letter-spacing: 0.32em; text-transform: uppercase; }
+.rule { display: flex; align-items: center; gap: 10px; width: min(220px, 60%); }
+.rule::before, .rule::after { content: ""; flex: 1; height: 1px; background: var(--gold); opacity: 0.7; }
+.rule i { width: 7px; height: 7px; transform: rotate(45deg); border: 1px solid var(--gold); }
+.band h1 { margin: 2px 0 0; font: 600 clamp(26px, 6.4vw, 36px)/1.15 var(--f-read); color: #fbf7ec; text-wrap: balance; max-width: 22ch; }
+.band .ref { font: 500 12.5px var(--f-brand); letter-spacing: 0.14em; color: var(--gold); text-transform: uppercase; margin: 0; }
+.listen {
+  margin-top: 8px; display: inline-flex; align-items: center; gap: 9px; text-decoration: none; background: var(--gold); color: #17181b;
+  font: 600 14px var(--f-ui); padding: 11px 18px; border-radius: 999px; min-height: 44px;
+}
+.listen svg { width: 12px; height: 13px; fill: currentColor; }
+.listen:hover { background: #e0c886; }
+
+/* Reading column */
+.read { max-width: 760px; margin: 0 auto; padding-block: 28px 40px; }
+.col { max-width: 34em; margin: 0 auto; font-family: var(--f-read); font-size: var(--read-size); line-height: 1.6; }
+.col p { margin: 0 0 0.85em; text-wrap: pretty; hyphens: auto; }
+.col h3 { font: 600 1.1em/1.3 var(--f-read); margin: 1.5em 0 0.5em; color: var(--ink); text-wrap: balance; }
+.col h3 .num { font-family: var(--f-brand); color: var(--gold-ink); }
+.col blockquote { margin: 1.1em 0 1.2em; padding: 0.2em 0 0.2em 1.1em; border-left: 2px solid var(--gold); font-style: italic; }
+.col blockquote p { margin: 0; }
+.col blockquote .cite { font: 500 0.62em var(--f-brand); font-style: normal; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-ink); margin-top: 0.5em; }
+.epi blockquote { border: 0; padding: 0; text-align: center; font-size: 1.08em; margin: 0 0 1.6em; }
+.epi blockquote .cite { text-align: center; }
+.col ul { margin: 0 0 0.9em; padding-left: 1.2em; }
+.col li { margin: 0 0 0.35em; }
+.col .sung { font-style: italic; padding-left: 1.1em; }
+.col strong { font-weight: 600; }
+.read-mark { max-width: 34em; margin: 10px auto 0; text-align: center; font: 500 13px var(--f-ui); color: var(--done); min-height: 1.4em; }
+
+/* Prev / next */
+.nav { max-width: 760px; margin: 0 auto; padding-block: 6px 34px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.nav a { display: grid; gap: 2px; padding: 14px 16px; border: 1px solid var(--rule); border-radius: 12px; text-decoration: none; color: var(--ink); background: var(--page); min-width: 0; }
+.nav a:hover { border-color: var(--gold); }
+.nav a.next { text-align: right; }
+.nav small { font: 500 11.5px var(--f-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
+.nav span { font: 500 16px/1.3 var(--f-read); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.foot { text-align: center; padding-block: 22px 40px; color: var(--ink-soft); font-size: 12.5px; }
+
+/* Calendar sheet */
+.sheet { position: fixed; inset: 0; z-index: 40; background: rgba(10, 10, 12, 0.55); display: flex; justify-content: center; align-items: flex-end; }
+.sheet[hidden] { display: none !important; }
+.panel { background: var(--page); width: min(760px, 100%); max-height: calc(100% - env(safe-area-inset-top, 0px) - 24px); overflow-y: auto; border-radius: 18px 18px 0 0; padding-block: 18px calc(24px + env(safe-area-inset-bottom, 0px)); }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.panel-head h2 { margin: 0; font: 600 16px var(--f-brand); letter-spacing: 0.1em; color: var(--ink); }
+.close { background: var(--chip); border: 0; color: var(--ink); border-radius: 999px; padding: 8px 14px; font: 500 13px var(--f-ui); cursor: pointer; min-height: 36px; }
+.mtabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: thin; }
+.mtabs button { flex: none; font: 500 13px var(--f-ui); text-transform: capitalize; border: 1px solid var(--rule); background: var(--page); color: var(--ink); border-radius: 999px; padding: 6px 12px; cursor: pointer; min-height: 34px; }
+.mtabs button[aria-pressed="true"] { background: var(--set); color: var(--gold); border-color: var(--set); }
+.days { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.days a { display: grid; grid-template-columns: 3.2em minmax(0, 1fr) 1.4em; gap: 10px; align-items: baseline; padding: 9px 8px; border-radius: 8px; text-decoration: none; color: var(--ink); }
+.days a:hover { background: var(--chip); }
+.days a[aria-current="true"] { background: var(--chip); outline: 1px solid var(--gold); }
+.days b { font: 600 15px var(--f-brand); color: var(--gold-ink); text-align: right; font-variant-numeric: tabular-nums; }
+.days span { font: 400 17px/1.3 var(--f-read); }
+.days em { display: block; font: normal 400 12px var(--f-ui); color: var(--ink-soft); }
+.days .ck { color: var(--done); text-align: right; font-size: 14px; }
+.today-tag { font: 600 10px var(--f-ui); letter-spacing: 0.08em; text-transform: uppercase; color: #17181b; background: var(--gold); border-radius: 4px; padding: 1px 5px; margin-left: 6px; vertical-align: 2px; }
+.loading { max-width: 760px; margin: 0 auto; padding-block: 60px; text-align: center; color: var(--ink-soft); font-family: var(--f-read); font-size: 18px; }
+@media (prefers-reduced-motion: no-preference) { .panel { animation: up 0.22s ease-out; } @keyframes up { from { transform: translateY(24px); opacity: 0.6; } } }
+
+/* Light mode: the top bar, the home banner, the day banner and the closing section turn light too (the book cover stays dark) */
+:root[data-theme="light"] body::before { background: #faf7f0; }
+:root[data-theme="light"] .bar { background: rgba(250, 247, 240, 0.96); border-bottom-color: #e6dfcf; }
+:root[data-theme="light"] .brand { color: #7a6128; }
+:root[data-theme="light"] .brand svg path[fill], :root[data-theme="light"] .brand svg rect { fill: #a8853c; }
+:root[data-theme="light"] .brand svg path[stroke] { stroke: #a8853c; }
+:root[data-theme="light"] .tool { color: #3a352c; border-color: #d9cfb8; }
+:root[data-theme="light"] .tool:hover { color: #1d1c20; border-color: #a8853c; }
+:root[data-theme="light"] .hero, :root[data-theme="light"] .band { background: radial-gradient(120% 90% at 30% 0%, #fdfbf6 0%, #f6f1e6 55%, #efe7d6 100%); color: #3a352c; }
+:root[data-theme="light"] .band { border-bottom-color: #e6dfcf; }
+:root[data-theme="light"] .hero .eyebrow, :root[data-theme="light"] .band .date, :root[data-theme="light"] .band .ref { color: #8a6d2c; }
+:root[data-theme="light"] .hero h1, :root[data-theme="light"] .band h1 { color: #1d1c20; }
+:root[data-theme="light"] .hero p.lead { color: #4d4a52; }
+:root[data-theme="light"] .btn.ghost { color: #3a352c; border-color: #cbbf9f; }
+:root[data-theme="light"] .about { background: #f6f1e6; color: #4d4a52; }
+:root[data-theme="light"] .about h2 { color: #8a6d2c; }
+:root[data-theme="light"] .about .tagline { color: #7d7461; }
+:root[data-theme="light"] .plaque2 { background: #fffdf8; border-color: #c9a85a; }
+:root[data-theme="light"] .plaque2 p { color: #1d1c20; }
+:root[data-theme="light"] .plaque2 small { color: #8a6d2c; }
+/* Light / dark switch: the icon shows the mode you would switch to */
+#b-theme .i-sun { display: none; }
+:root[data-theme="dark"] #b-theme .i-sun { display: block; }
+:root[data-theme="dark"] #b-theme .i-moon { display: none; }
+</style>
+
+<header class="bar">
+  <div class="bar-in gutter">
+    <a class="brand" href="#accueil" id="brand" aria-label="Aux pieds du Grand Roi, accueil">
+      <svg viewBox="0 0 54 50" aria-hidden="true"><path d="M27 2 V12 M22 6.5 H32" stroke="#d0b570" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M6 22 L15 34 L27 16 L39 34 L48 22 L45 42 H9 Z" fill="#d0b570"/><rect x="9" y="44" width="36" height="4" rx="1" fill="#d0b570"/></svg>
+      <span>AUX PIEDS DU GRAND ROI</span>
+    </a>
+    <a class="tool lang" id="b-lang" href="../en/" data-base="../en/" lang="en" hreflang="en" aria-label="Read in English">EN</a>
+    <button class="tool" type="button" id="b-cal" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="lbl">Calendrier</span></button>
+    <button class="tool" type="button" id="b-theme" aria-label="Mode clair ou sombre"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span class="lbl" id="theme-lbl">Sombre</span></button>
+    <button class="tool" type="button" id="b-size" aria-label="Taille du texte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 9 6l5 12M5.8 14h6.4M15 18l3-7 3 7M15.9 16h4.2"/></svg><span class="lbl">Texte</span></button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero"><div class="wrap gutter hero-in">
+    <div class="hero-cover" id="cover-slot"></div>
+    <div class="hero-text">
+      <p class="eyebrow">MÉDITATIONS QUOTIDIENNES</p>
+      <h1>Une méditation du Pasteur Eugène Massa pour chaque jour de l'année</h1>
+      <p class="lead">Ouverture de la méditation du jour…</p>
+    </div>
+  </div></section>
+</main>
+
+<template id="cover-tpl">
+  <div class="cover" role="img" aria-label="Couverture du livre Aux pieds du Grand Roi, Pasteur Eugène Massa">
+    <div class="slat l"></div><div class="slat r"></div>
+    <div class="in">
+      <p class="author">PASTEUR EUGÈNE MASSA</p>
+      <div class="mid">
+        <svg class="crown" viewBox="0 0 54 50" aria-hidden="true"><path d="M27 2 V12 M22 6.5 H32" stroke="#d0b570" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M6 22 L15 34 L27 16 L39 34 L48 22 L45 42 H9 Z" fill="#d0b570"/><rect x="9" y="44" width="36" height="4" rx="1" fill="#d0b570"/><circle cx="6" cy="21" r="2.6" fill="#d0b570"/><circle cx="48" cy="21" r="2.6" fill="#d0b570"/><circle cx="27" cy="15" r="2.6" fill="#d0b570"/></svg>
+        <h2><span class="a">AUX PIEDS</span><span class="du">DU</span><span class="b">GRAND ROI</span></h2>
+        <div class="line"></div>
+        <p class="tag">ENSEIGNEMENT · ÉDIFICATION · ÉQUIPEMENT · ADORATION</p>
+        <p class="sub">Méditations quotidiennes</p>
+      </div>
+      <div class="low">
+        <div class="plaque"><p>TA PAROLE EST UNE LAMPE À MES PIEDS, ET UNE LUMIÈRE SUR MON SENTIER.</p><small>PSAUME 119:105</small></div>
+        <p class="vol">366 MÉDITATIONS</p>
+      </div>
+    </div>
+  </div>
+</template>
+
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+  <div class="panel gutter">
+    <div class="panel-head"><h2 id="sheet-title">CALENDRIER</h2><button class="close" type="button" id="b-close">Fermer</button></div>
+    <div class="mtabs" id="mtabs" role="group" aria-label="Mois"></div>
+    <ol class="days" id="days"></ol>
+  </div>
+</div>
+
+<script>
+(function () {
+  const MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+  const JOURS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+  const SIZES = [17, 18.5, 20, 22, 24.5];
+  let entries = [], byKey = {}, current = null, calMonth = 1, readObs = null;
+  const $ = (id) => document.getElementById(id);
+  const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
+  const pad = (n) => String(n).padStart(2, "0");
+  const keyOf = (d) => pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  const todayKey = () => keyOf(new Date());
+  const label = (e) => e.d + (e.d === 1 ? "er" : "") + " " + MOIS[e.m - 1];
+  const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+  // per-phone conveniences: text size, last day opened, days read to the end
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  let sizeIx = +(store("apgr-size") ?? 2); if (!(sizeIx >= 0 && sizeIx < SIZES.length)) sizeIx = 2;
+  const applySize = () => document.documentElement.style.setProperty("--read-size", SIZES[sizeIx] + "px");
+  applySize();
+  let readSet = new Set(); try { readSet = new Set(JSON.parse(store("apgr-lus") || "[]")); } catch (e) {}
+  const markRead = (k) => { if (readSet.has(k)) return; readSet.add(k); store("apgr-lus", JSON.stringify([...readSet])); };
+
+  // today's day, or (when a day is missing, e.g. 29 February, or a language still being translated) the next day available
+  function resolveToday() {
+    const k = todayKey(); if (byKey[k]) return k;
+    const later = entries.find(e => e.k > k); return (later || entries[0]).k;
+  }
+  function neighbour(k, step) { const i = entries.findIndex(e => e.k === k); return entries[(i + step + entries.length) % entries.length]; }
+  function check(k) { return readSet.has(k) ? "✓" : ""; }
+  function dayRow(e, cap) {
+    const a = el("a", "row"); a.href = "#jour-" + e.k;
+    const t = el("span", "t", e.titre); t.append(el("em", null, e.texte));
+    const ck = el("span", "ck", check(e.k)); if (readSet.has(e.k)) ck.setAttribute("aria-label", "lue");
+    a.append(el("span", "d", cap || label(e)), t, ck);
+    return a;
+  }
+  function epiText(e) { const t = document.createElement("template"); t.innerHTML = e.epi || ""; const p = t.content.querySelector("blockquote p"); return p ? p.textContent : ""; }
+
+  function renderHome() {
+    current = null;
+    if (readObs) { readObs.disconnect(); readObs = null; }
+    const main = $("main"); main.textContent = "";
+    const tk = resolveToday(), te = byKey[tk];
+    const last = store("apgr-last");
+
+    const hero = el("section", "hero"); const hi = el("div", "wrap gutter hero-in");
+    const cov = el("div", "hero-cover"); cov.append($("cover-tpl").content.cloneNode(true));
+    const ht = el("div", "hero-text");
+    ht.append(el("p", "eyebrow", "MÉDITATIONS QUOTIDIENNES"),
+      el("h1", null, "Une méditation du Pasteur Eugène Massa pour chaque jour de l'année"),
+      el("p", "lead", "Chaque matin de la semaine, il ouvrait la Bible pour une méditation. Ses messages sont ici en entier, et sa voix à un clic."));
+    const acts = el("div", "actions");
+    const b1 = el("a", "btn gold"); b1.href = "#jour-" + tk;
+    b1.innerHTML = '<svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg>';
+    b1.append(document.createTextNode("Lire la méditation du jour"));
+    acts.append(b1);
+    if (last && byKey[last] && last !== tk) { const b2 = el("a", "btn ghost", "Reprendre au " + label(byKey[last])); b2.href = "#jour-" + last; acts.append(b2); }
+    ht.append(acts); hi.append(cov, ht); hero.append(hi);
+
+    const s1 = el("section", "section"); const w1 = el("div", "wrap gutter");
+    w1.append(el("h2", "h", "AUJOURD'HUI"));
+    const card = el("a", "today"); card.href = "#jour-" + tk;
+    const dt = el("div", "dt"); dt.append(el("b", null, String(te.d)), el("span", null, MOIS[te.m - 1]));
+    const tx = el("div"); tx.append(el("h3", null, te.titre), el("p", "ref", te.texte));
+    const v = epiText(te); if (v) tx.append(el("p", "verse", "« " + v + " »"));
+    tx.append(el("span", "go", "Lire la méditation →"));
+    card.append(dt, tx); w1.append(card); s1.append(w1);
+
+    const s2 = el("section", "section"); const w2 = el("div", "wrap gutter");
+    w2.append(el("h2", "h", "LA SEMAINE QUI VIENT"));
+    const wk = el("ul", "week"); const base = new Date();
+    for (let i = 1; i <= 7; i++) {
+      const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
+      const e = byKey[keyOf(d)]; if (!e) continue;
+      const li = el("li"); li.append(dayRow(e, JOURS[d.getDay()] + " " + label(e))); wk.append(li);
+    }
+    w2.append(wk); s2.append(w2);
+
+    const s3 = el("section", "section"); const w3 = el("div", "wrap gutter");
+    w3.append(el("h2", "h", "CHERCHER UNE MÉDITATION"));
+    const sb = el("label", "search"); sb.setAttribute("for", "q");
+    sb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>';
+    const q = el("input"); q.id = "q"; q.type = "search"; q.placeholder = "Un titre, un livre, un verset…"; q.setAttribute("aria-label", "Chercher une méditation par titre ou passage biblique"); q.autocomplete = "off";
+    sb.append(q);
+    const hint = el("p", "hint", "Exemples : « Psaume 23 », « paix », « Jean 15 »");
+    const res = el("ul", "results");
+    q.addEventListener("input", () => {
+      res.textContent = ""; const s = norm(q.value.trim());
+      if (s.length < 2) { hint.textContent = "Exemples : « Psaume 23 », « paix », « Jean 15 »"; return; }
+      const hits = entries.filter(e => norm(e.titre + " " + e.texte).includes(s));
+      hint.textContent = hits.length ? hits.length + (hits.length > 1 ? " méditations trouvées" : " méditation trouvée") : "Aucune méditation ne correspond. Essayez un autre mot.";
+      hits.slice(0, 40).forEach(e => { const li = el("li"); li.append(dayRow(e)); res.append(li); });
+    });
+    w3.append(sb, hint, res); s3.append(w3);
+
+    const s4 = el("section", "section"); const w4 = el("div", "wrap gutter");
+    w4.append(el("h2", "h", "LES DOUZE MOIS"));
+    const grid = el("div", "months"); const nowM = new Date().getMonth() + 1;
+    MOIS.forEach((m, i) => {
+      const list = entries.filter(e => e.m === i + 1), done = list.filter(e => readSet.has(e.k)).length;
+      const b = el("button", "month" + (i + 1 === nowM ? " now" : "")); b.type = "button";
+      const meter = el("span", "meter"); const fill = el("span"); fill.style.width = (list.length ? done / list.length * 100 : 0) + "%"; meter.append(fill);
+      b.append(el("b", null, m), meter, el("small", null, !list.length ? "Bientôt" : done ? done + " / " + list.length + " lues" : list.length + " méditations"));
+      if (list.length) b.addEventListener("click", () => openCal(i + 1)); else b.disabled = true;
+      grid.append(b);
+    });
+    w4.append(grid); s4.append(w4);
+
+    const ab = el("section", "about"); const ai = el("div", "wrap gutter about-in");
+    const at = el("div");
+    at.append(el("h2", null, "LE PROGRAMME"),
+      el("p", null, "« Aux pieds du Grand Roi » était le programme de méditation biblique quotidienne du Pasteur Eugène Massa. Chaque message est transcrit intégralement à partir de ses enregistrements, et le bouton « Écouter » ouvre la vidéo du jour."),
+      el("p", "tagline", "ENSEIGNEMENT · ÉDIFICATION · ÉQUIPEMENT · ADORATION"));
+    const pl = el("div", "plaque2"); pl.append(el("p", null, "TA PAROLE EST UNE LAMPE À MES PIEDS, ET UNE LUMIÈRE SUR MON SENTIER."), el("small", null, "PSAUME 119:105"));
+    ai.append(at, pl); ab.append(ai);
+
+    const foot = el("p", "foot gutter", readSet.size ? readSet.size + " méditation" + (readSet.size > 1 ? "s" : "") + " lue" + (readSet.size > 1 ? "s" : "") + " sur ce téléphone" : "Aux pieds du Grand Roi");
+    main.append(hero, s1, s2, s3, s4, ab, foot);
+    document.title = "Aux pieds du Grand Roi";
+    window.scrollTo(0, 0);
+  }
+
+  function renderDay(k) {
+    const e = byKey[k]; if (!e) return;
+    current = k; store("apgr-last", k);
+    if (readObs) { readObs.disconnect(); readObs = null; }
+    const main = $("main"); main.textContent = "";
+    const band = el("section", "band"); const bi = el("div", "band-in gutter");
+    const date = el("div", "date"); const b = el("b"); b.append(String(e.d)); if (e.d === 1) b.append(el("small", null, "er"));
+    date.append(b, el("span", null, MOIS[e.m - 1]));
+    const rule = el("div", "rule"); rule.append(el("i"));
+    bi.append(date, rule, el("h1", null, e.titre), el("p", "ref", e.texte));
+    if (e.yt && e.yt.startsWith("https://")) {
+      const a = el("a", "listen"); a.href = e.yt; a.target = "_blank"; a.rel = "noopener";
+      a.innerHTML = '<svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg>';
+      a.append(document.createTextNode("Écouter le Pasteur Eugène Massa"));
+      bi.append(a);
+    }
+    band.append(bi);
+    const read = el("article", "read gutter"); const col = el("div", "col");
+    if (e.epi) { const ep = el("div", "epi"); ep.innerHTML = e.epi; col.append(ep); }
+    const body = el("div", "msg"); body.innerHTML = e.body; col.append(body);
+    const mark = el("p", "read-mark", readSet.has(k) ? "✓ Méditation lue" : "");
+    read.append(col, mark);
+    const nav = el("nav", "nav gutter"); nav.setAttribute("aria-label", "Jour précédent ou suivant");
+    const p = neighbour(k, -1), n = neighbour(k, 1);
+    const mk = (x, cls, cap) => { const a = el("a", cls); a.href = "#jour-" + x.k; a.append(el("small", null, cap + " · " + label(x)), el("span", null, x.titre)); return a; };
+    nav.append(mk(p, "prev", "← Veille"), mk(n, "next", "Lendemain →"));
+    const foot = el("p", "foot gutter", "Aux pieds du Grand Roi · Méditations quotidiennes du Pasteur Eugène Massa");
+    main.append(band, read, nav, foot);
+    document.title = label(e) + " · " + e.titre + " · Aux pieds du Grand Roi";
+    window.scrollTo(0, 0);
+    // counted as read once the reader reaches the end of the message
+    const onScroll = () => {
+      if (current !== k) return stop();
+      if (mark.getBoundingClientRect().top < window.innerHeight) { markRead(k); mark.textContent = "✓ Méditation lue"; stop(); }
+    };
+    const stop = () => { window.removeEventListener("scroll", onScroll); readObs = null; };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    readObs = { disconnect: stop };
+  }
+
+  function viewFromHash() {
+    const m = /^#jour-(\d\d-\d\d)$/.exec(location.hash);
+    return m && byKey[m[1]] ? m[1] : null;
+  }
+  function route() { if (!entries.length) return; const k = viewFromHash(); if (k) renderDay(k); else renderHome(); }
+
+  // Change view directly (inside Claude's viewer # links may not reach the page), then record it in the address when allowed.
+  function go(view) {
+    if (view === "accueil") renderHome(); else if (byKey[view]) renderDay(view); else return;
+    try { const h = view === "accueil" ? "#accueil" : "#jour-" + view; if (location.hash !== h) history.replaceState(null, "", h); } catch (e) {}
+  }
+  document.addEventListener("click", (ev) => {
+    const a = ev.target.closest && ev.target.closest('a[href^="#jour-"], a[href="#accueil"]');
+    if (!a) return;
+    ev.preventDefault();
+    if (!$("sheet").hidden) closeCal();
+    const h = a.getAttribute("href");
+    go(h === "#accueil" ? "accueil" : h.slice(6));
+  });
+
+  function openCal(month) {
+    calMonth = month || (current ? byKey[current].m : new Date().getMonth() + 1);
+    drawCal(); $("sheet").hidden = false; $("b-close").focus();
+    document.body.style.overflow = "hidden";
+  }
+  function closeCal() { $("sheet").hidden = true; document.body.style.overflow = ""; try { $("b-cal").focus({ preventScroll: true }); } catch (e) {} }
+  function drawCal() {
+    const ms = $("mtabs"); ms.textContent = "";
+    MOIS.forEach((m, i) => {
+      const b = el("button", null, m); b.type = "button"; b.setAttribute("aria-pressed", calMonth === i + 1 ? "true" : "false");
+      b.addEventListener("click", () => { calMonth = i + 1; drawCal(); });
+      ms.append(b);
+    });
+    const list = $("days"); list.textContent = "";
+    const tk = todayKey();
+    if (!entries.some(e => e.m === calMonth)) list.append(el("li", "soon", "Ce mois sera bientôt disponible."));
+    entries.filter(e => e.m === calMonth).forEach(e => {
+      const li = el("li"); const a = el("a"); a.href = "#jour-" + e.k;
+      if (e.k === current) a.setAttribute("aria-current", "true");
+      const sp = el("span", null, e.titre);
+      if (e.k === tk) sp.append(el("span", "today-tag", "Aujourd'hui"));
+      sp.append(el("em", null, e.texte));
+      const ck = el("span", "ck", check(e.k)); if (readSet.has(e.k)) ck.setAttribute("aria-label", "lue");
+      a.append(el("b", null, String(e.d)), sp, ck);
+      li.append(a); list.append(li);
+    });
+    const pressed = ms.querySelector('[aria-pressed="true"]'); if (pressed) pressed.scrollIntoView({ block: "nearest", inline: "center" });
+  }
+
+  const THEME_LBL = { dark: "Sombre", light: "Clair" };
+  function curTheme() { return document.documentElement.dataset.theme === "dark" ? "dark" : "light"; }
+  function showTheme() { const next = curTheme() === "dark" ? "light" : "dark"; $("theme-lbl").textContent = THEME_LBL[next]; $("b-theme").setAttribute("aria-pressed", curTheme() === "dark" ? "true" : "false"); const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute("content", curTheme() === "dark" ? "#17181b" : "#faf7f0"); }
+  if (!document.documentElement.dataset.theme) document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  showTheme();
+  $("b-theme").addEventListener("click", () => { document.documentElement.dataset.theme = curTheme() === "dark" ? "light" : "dark"; store("apgr-theme", curTheme()); showTheme(); });
+  $("b-cal").addEventListener("click", () => openCal());
+  $("b-close").addEventListener("click", closeCal);
+  $("sheet").addEventListener("click", (ev) => { if (ev.target === $("sheet")) closeCal(); });
+  $("sheet").addEventListener("keydown", (ev) => { if (ev.key === "Escape") closeCal(); });
+  $("b-size").addEventListener("click", () => { sizeIx = (sizeIx + 1) % SIZES.length; applySize(); store("apgr-size", String(sizeIx)); });
+  window.addEventListener("hashchange", route);
+
+  $("cover-slot").append($("cover-tpl").content.cloneNode(true));
+  fetch("entries.json").then(r => r.json()).then(list => {
+    entries = list; byKey = Object.fromEntries(list.map(e => [e.k, e]));
+    route();
+  }).catch(() => {
+    const lead = document.querySelector(".hero .lead");
+    if (lead) lead.textContent = "Les méditations n'ont pas pu être chargées. Vérifiez la connexion et rouvrez la page.";
+  });
+  const langBtn = document.getElementById("b-lang");
+  if (langBtn) langBtn.addEventListener("click", () => {
+    langBtn.href = langBtn.dataset.base + (/^#jour-\d\d-\d\d$/.test(location.hash) ? location.hash : "");
+  });
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+  }
+})();
+</script>
+
+</body>
+</html>
