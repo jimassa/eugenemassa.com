@@ -97,13 +97,15 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
 
 /* Home */
 .hero { background: radial-gradient(120% 90% at 30% 0%, #2a2d33 0%, #1f2226 45%, #17181b 100%); color: #f1ead8; }
-.hero-in { padding-block: 36px 40px; display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 40px; align-items: center; }
-.hero-cover { width: 100%; max-width: 300px; justify-self: center; }
-.hero-text { display: grid; gap: 14px; min-width: 0; }
+.hero-in { padding-block: 34px 38px; display: grid; justify-items: center; text-align: center; }
+.hero-text { display: grid; gap: 12px; min-width: 0; max-width: 40em; justify-items: center; }
+.hero .ref { margin: 0; font: 500 12px var(--f-brand); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+.hero .verse { margin: 4px 0 0; font: italic 400 clamp(18px, 2.4vw, 21px)/1.5 var(--f-read); color: #e9e1cf; text-wrap: pretty; }
+.about-cover { width: 100%; max-width: 230px; justify-self: center; }
 .eyebrow { margin: 0; font: 600 12px var(--f-brand); letter-spacing: 0.22em; color: var(--gold); }
 .hero h1 { margin: 0; font: 500 clamp(28px, 5vw, 40px)/1.12 var(--f-read); color: #fbf7ec; text-wrap: balance; }
 .hero p.lead { margin: 0; font: 400 18px/1.5 var(--f-read); color: #ddd5c3; max-width: 34em; }
-.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; justify-content: center; }
 .btn {
   display: inline-flex; align-items: center; gap: 9px; text-decoration: none; border-radius: 999px; min-height: 44px; padding: 11px 18px;
   font: 600 14px var(--f-ui); cursor: pointer; border: 1px solid transparent;
@@ -114,10 +116,8 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
 .btn.ghost:hover { border-color: var(--gold); }
 .btn svg { width: 12px; height: 13px; fill: currentColor; }
 @media (max-width: 680px) {
-  .hero-in { grid-template-columns: minmax(0, 1fr); gap: 26px; padding-block: 28px 32px; text-align: center; }
-  .hero-cover { max-width: 230px; }
-  .hero-text { justify-items: center; }
-  .actions { justify-content: center; }
+  .hero-in { padding-block: 22px 26px; }
+  .hero .verse { font-size: 18px; }
 }
 
 .section { padding-block: 34px 6px; }
@@ -168,7 +168,7 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
 .preview { background: var(--gold); color: #17181b; text-align: center; font: 600 13px var(--f-ui); padding-block: 8px; }
 
 .about { margin-top: 34px; background: var(--set); color: #ddd5c3; }
-.about-in { padding-block: 34px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 32px; align-items: center; }
+.about-in { padding-block: 34px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 230px); gap: 32px; align-items: center; }
 .about h2 { margin: 0 0 10px; font: 600 14px var(--f-brand); letter-spacing: 0.16em; color: var(--gold); }
 .about p { margin: 0 0 10px; font: 400 17px/1.55 var(--f-read); }
 .about .tagline { font: 500 11.5px var(--f-brand); letter-spacing: 0.16em; color: #c9bfa6; }
@@ -258,7 +258,8 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
 :root[data-theme="light"] .band { border-bottom-color: #e6dfcf; }
 :root[data-theme="light"] .hero .eyebrow, :root[data-theme="light"] .band .date, :root[data-theme="light"] .band .ref { color: #8a6d2c; }
 :root[data-theme="light"] .hero h1, :root[data-theme="light"] .band h1 { color: #1d1c20; }
-:root[data-theme="light"] .hero p.lead { color: #4d4a52; }
+:root[data-theme="light"] .hero p.lead, :root[data-theme="light"] .hero .verse { color: #4d4a52; }
+:root[data-theme="light"] .hero .ref { color: #8a6d2c; }
 :root[data-theme="light"] .btn.ghost { color: #3a352c; border-color: #cbbf9f; }
 :root[data-theme="light"] .about { background: #f6f1e6; color: #4d4a52; }
 :root[data-theme="light"] .about h2 { color: #8a6d2c; }
@@ -287,7 +288,6 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
 
 <main id="main">
   <section class="hero"><div class="wrap gutter hero-in">
-    <div class="hero-cover" id="cover-slot"></div>
     <div class="hero-text">
       <p class="eyebrow">MÉDITATIONS QUOTIDIENNES</p>
       <h1>Une méditation du Pasteur Eugène Massa pour chaque jour de l'année</h1>
@@ -369,28 +369,18 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
     const tk = resolveToday(), te = byKey[tk];
     const last = store("apgr-last");
 
+    // Top of the page: today's meditation itself, so it is the first thing seen (the book cover sits lower, in « Le programme »)
     const hero = el("section", "hero"); const hi = el("div", "wrap gutter hero-in");
-    const cov = el("div", "hero-cover"); cov.append($("cover-tpl").content.cloneNode(true));
     const ht = el("div", "hero-text");
-    ht.append(el("p", "eyebrow", "MÉDITATIONS QUOTIDIENNES"),
-      el("h1", null, "Une méditation du Pasteur Eugène Massa pour chaque jour de l'année"),
-      el("p", "lead", "Chaque matin de la semaine, il ouvrait la Bible pour une méditation. Ses messages sont ici en entier, et sa voix à un clic."));
+    ht.append(el("p", "eyebrow", "AUJOURD'HUI · " + label(te).toUpperCase()), el("h1", null, te.titre), el("p", "ref", te.texte));
+    const v = epiText(te); if (v) ht.append(el("p", "verse", "« " + v + " »"));
     const acts = el("div", "actions");
     const b1 = el("a", "btn gold"); b1.href = "#jour-" + tk;
     b1.innerHTML = '<svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg>';
     b1.append(document.createTextNode("Lire la méditation du jour"));
     acts.append(b1);
     if (last && byKey[last] && last !== tk) { const b2 = el("a", "btn ghost", "Reprendre au " + label(byKey[last])); b2.href = "#jour-" + last; acts.append(b2); }
-    ht.append(acts); hi.append(cov, ht); hero.append(hi);
-
-    const s1 = el("section", "section"); const w1 = el("div", "wrap gutter");
-    w1.append(el("h2", "h", "AUJOURD'HUI"));
-    const card = el("a", "today"); card.href = "#jour-" + tk;
-    const dt = el("div", "dt"); dt.append(el("b", null, String(te.d)), el("span", null, MOIS[te.m - 1]));
-    const tx = el("div"); tx.append(el("h3", null, te.titre), el("p", "ref", te.texte));
-    const v = epiText(te); if (v) tx.append(el("p", "verse", "« " + v + " »"));
-    tx.append(el("span", "go", "Lire la méditation →"));
-    card.append(dt, tx); w1.append(card); s1.append(w1);
+    ht.append(acts); hi.append(ht); hero.append(hi);
 
     const s2 = el("section", "section"); const w2 = el("div", "wrap gutter");
     w2.append(el("h2", "h", "LA SEMAINE QUI VIENT"));
@@ -437,11 +427,11 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
     at.append(el("h2", null, "LE PROGRAMME"),
       el("p", null, "« Aux pieds du Grand Roi » était le programme de méditation biblique quotidienne du Pasteur Eugène Massa. Chaque message est transcrit intégralement à partir de ses enregistrements, et le bouton « Écouter » ouvre la vidéo du jour."),
       el("p", "tagline", "ENSEIGNEMENT · ÉDIFICATION · ÉQUIPEMENT · ADORATION"));
-    const pl = el("div", "plaque2"); pl.append(el("p", null, "TA PAROLE EST UNE LAMPE À MES PIEDS, ET UNE LUMIÈRE SUR MON SENTIER."), el("small", null, "PSAUME 119:105"));
-    ai.append(at, pl); ab.append(ai);
+    const cov = el("div", "about-cover"); cov.append($("cover-tpl").content.cloneNode(true));
+    ai.append(at, cov); ab.append(ai);
 
     const foot = el("p", "foot gutter", readSet.size ? readSet.size + " méditation" + (readSet.size > 1 ? "s" : "") + " lue" + (readSet.size > 1 ? "s" : "") + " sur ce téléphone" : "Aux pieds du Grand Roi");
-    main.append(hero, s1, s2, s3, s4, ab, foot);
+    main.append(hero, s2, s3, s4, ab, foot);
     document.title = "Aux pieds du Grand Roi";
     window.scrollTo(0, 0);
   }
@@ -549,7 +539,6 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
   $("b-size").addEventListener("click", () => { sizeIx = (sizeIx + 1) % SIZES.length; applySize(); store("apgr-size", String(sizeIx)); });
   window.addEventListener("hashchange", route);
 
-  $("cover-slot").append($("cover-tpl").content.cloneNode(true));
   fetch("entries.json").then(r => r.json()).then(list => {
     entries = list; byKey = Object.fromEntries(list.map(e => [e.k, e]));
     route();
