@@ -138,7 +138,7 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
 .week { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .row { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) 1.4em; gap: 12px; align-items: baseline; padding: 10px 8px; border-radius: 8px; text-decoration: none; color: var(--ink); }
 .row:hover { background: var(--chip); }
-.row .d { font: 500 12.5px var(--f-ui); color: var(--ink-soft); text-transform: capitalize; font-variant-numeric: tabular-nums; }
+.row .d { font: 500 12.5px var(--f-ui); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .row .t { font: 400 18px/1.3 var(--f-read); }
 .row .t em { display: block; font: normal 400 12px var(--f-ui); color: var(--ink-soft); }
 .row .ck { color: var(--done); font-size: 14px; text-align: right; }
@@ -242,7 +242,7 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
 .days span { font: 400 17px/1.3 var(--f-read); }
 .days em { display: block; font: normal 400 12px var(--f-ui); color: var(--ink-soft); }
 .days .ck { color: var(--done); text-align: right; font-size: 14px; }
-.today-tag { font: 600 10px var(--f-ui); letter-spacing: 0.08em; text-transform: uppercase; color: #17181b; background: var(--gold); border-radius: 4px; padding: 1px 5px; margin-left: 6px; vertical-align: 2px; }
+.today-tag, .days .today-tag { font: 600 10px var(--f-ui); letter-spacing: 0.08em; text-transform: uppercase; color: #17181b; background: var(--gold); border-radius: 4px; padding: 1px 5px; margin-left: 6px; vertical-align: 2px; }
 .loading { max-width: 760px; margin: 0 auto; padding-block: 60px; text-align: center; color: var(--ink-soft); font-family: var(--f-read); font-size: 18px; }
 @media (prefers-reduced-motion: no-preference) { .panel { animation: up 0.22s ease-out; } @keyframes up { from { transform: translateY(24px); opacity: 0.6; } } }
 
@@ -267,6 +267,27 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
 :root[data-theme="light"] .plaque2 { background: #fffdf8; border-color: #c9a85a; }
 :root[data-theme="light"] .plaque2 p { color: #1d1c20; }
 :root[data-theme="light"] .plaque2 small { color: #8a6d2c; }
+/* Day actions: listen, favourite, share, verse image */
+.dacts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 4px; }
+.dact { font: 500 13px var(--f-ui); color: #efe8d6; background: transparent; border: 1px solid #4a4335; border-radius: 999px; padding: 7px 13px; min-height: 38px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
+.dact svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.dact:hover { border-color: var(--gold); color: #fff; }
+.dact[aria-pressed="true"] { color: var(--gold); border-color: var(--gold); }
+.dact[aria-pressed="true"] svg { fill: currentColor; }
+:root[data-theme="light"] .dact { color: #3a352c; border-color: #d9cfb8; }
+:root[data-theme="light"] .dact[aria-pressed="true"] { color: #8a6d2c; border-color: #a8853c; }
+.player { width: min(640px, 100%); aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #000; margin-top: 6px; }
+.player iframe { width: 100%; height: 100%; border: 0; display: block; }
+/* His prayer, or his closing words, set apart (as in the printed book) */
+.col aside.closing { margin: 1.4em 0 1.2em; padding: 0.85em 1.1em 0.3em; background: var(--chip); border-left: 3px solid var(--gold); border-radius: 0 12px 12px 0; }
+.col aside.closing p { margin: 0 0 0.75em; }
+.col .closing-lbl { font: 600 0.62em var(--f-brand); letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold-ink); margin: 0 0 0.5em !important; }
+/* Search results: where the words were found */
+.row .snip { display: block; margin-top: 4px; font: italic 400 15px/1.45 var(--f-read); color: var(--ink-soft); }
+.row .snip mark { background: none; color: var(--ink); font-style: normal; font-weight: 600; }
+.toast { white-space: nowrap; max-width: calc(100% - 32px); overflow: hidden; text-overflow: ellipsis; position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 60; background: var(--set-deep); color: #f1ead8; border: 1px solid #4a4335; border-radius: 999px; padding: 10px 18px; font: 500 14px var(--f-ui); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+.verse-img { display: block; width: min(320px, 100%); margin: 0 auto 14px; border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
+
 /* On your phone: install the site and the daily reminder */
 .phone { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: center; border: 1px solid var(--rule); border-radius: 14px; padding: 18px 20px; }
 .phone .ic { width: 52px; height: 52px; border-radius: 12px; background: var(--set-deep); display: grid; place-items: center; }
@@ -366,6 +387,10 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
   const todayKey = () => keyOf(new Date());
   const label = (e) => e.d + (e.d === 1 ? "er" : "") + " " + MOIS[e.m - 1];
   const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  // the same, one character for one character, so a position found in it is the same in the text
+  const fold = (s) => { let o = ""; for (const ch of s) { const c = ch.normalize("NFD").charAt(0).toLowerCase(); o += c.length === ch.length ? c : ch; } return o; };
+  function toast(t) { const d = el("div", "toast", t); d.setAttribute("role", "status"); document.body.append(d); setTimeout(() => d.remove(), 2600); }
 
   // per-phone conveniences: text size, last day opened, days read to the end
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -374,6 +399,8 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
   applySize();
   let readSet = new Set(); try { readSet = new Set(JSON.parse(store("apgr-lus") || "[]")); } catch (e) {}
   const markRead = (k) => { if (readSet.has(k)) return; readSet.add(k); store("apgr-lus", JSON.stringify([...readSet])); };
+  let favSet = new Set(); try { favSet = new Set(JSON.parse(store("apgr-fav") || "[]")); } catch (e) {}
+  const toggleFav = (k) => { if (favSet.has(k)) favSet.delete(k); else favSet.add(k); store("apgr-fav", JSON.stringify([...favSet].sort())); return favSet.has(k); };
 
   // today's day, or (when a day is missing, e.g. 29 February, or a language still being translated) the next day available
   function resolveToday() {
@@ -382,11 +409,12 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
   }
   function neighbour(k, step) { const i = entries.findIndex(e => e.k === k); return entries[(i + step + entries.length) % entries.length]; }
   function check(k) { return readSet.has(k) ? "✓" : ""; }
-  function dayRow(e, cap) {
+  function dayRow(e, when, snip) {
     const a = el("a", "row"); a.href = "#jour-" + e.k;
     const t = el("span", "t", e.titre); t.append(el("em", null, e.texte));
+    if (snip) t.append(snip);
     const ck = el("span", "ck", check(e.k)); if (readSet.has(e.k)) ck.setAttribute("aria-label", "lue");
-    a.append(el("span", "d", cap || label(e)), t, ck);
+    a.append(el("span", "d", when || label(e)), t, ck);
     return a;
   }
   function epiText(e) { const t = document.createElement("template"); t.innerHTML = e.epi || ""; const p = t.content.querySelector("blockquote p"); return p ? p.textContent : ""; }
@@ -417,11 +445,20 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
     for (let i = 1; i <= 7; i++) {
       const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
       const e = byKey[keyOf(d)]; if (!e) continue;
-      const li = el("li"); li.append(dayRow(e, JOURS[d.getDay()] + " " + label(e))); wk.append(li);
+      const li = el("li"); li.append(dayRow(e, cap(JOURS[d.getDay()] + " " + label(e)))); wk.append(li);
     }
     w2.append(wk);
     const sp = phoneSection(); if (sp) w2.append(sp);
     s2.append(w2);
+
+    let sf = null;
+    const favs = entries.filter(e => favSet.has(e.k));
+    if (favs.length) {
+      sf = el("section", "section"); const wf = el("div", "wrap gutter");
+      wf.append(el("h2", "h", "MES MÉDITATIONS"));
+      const fl = el("ul", "week"); favs.forEach(e => { const li = el("li"); li.append(dayRow(e)); fl.append(li); });
+      wf.append(fl); sf.append(wf);
+    }
 
     const s3 = el("section", "section"); const w3 = el("div", "wrap gutter");
     w3.append(el("h2", "h", "CHERCHER UNE MÉDITATION"));
@@ -431,13 +468,21 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
     sb.append(q);
     const hint = el("p", "hint", "Exemples : « Psaume 23 », « paix », « Jean 15 »");
     const res = el("ul", "results");
-    q.addEventListener("input", () => {
-      res.textContent = ""; const s = norm(q.value.trim());
+    let timer = 0;
+    q.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(search, 160); });
+    function search() {
+      res.textContent = ""; const raw = q.value.trim().replace(/\s+/g, " "), s = fold(raw);
       if (s.length < 2) { hint.textContent = "Exemples : « Psaume 23 », « paix », « Jean 15 »"; return; }
-      const hits = entries.filter(e => norm(e.titre + " " + e.texte).includes(s));
+      const idx = textIndex();
+      const head = [], inText = [];
+      entries.forEach((e, i) => {
+        if (fold(e.titre + " " + e.texte).includes(s)) head.push([e, null]);
+        else if (s.length >= 3) { const at = idx[i].f.indexOf(s); if (at >= 0) inText.push([e, snippet(idx[i].t, at, s.length)]); }
+      });
+      const hits = head.concat(inText);
       hint.textContent = hits.length ? hits.length + (hits.length > 1 ? " méditations trouvées" : " méditation trouvée") : "Aucune méditation ne correspond. Essayez un autre mot.";
-      hits.slice(0, 40).forEach(e => { const li = el("li"); li.append(dayRow(e)); res.append(li); });
-    });
+      hits.slice(0, 60).forEach(([e, sn]) => { const li = el("li"); li.append(dayRow(e, null, sn)); res.append(li); });
+    }
     w3.append(sb, hint, res); s3.append(w3);
 
     const s4 = el("section", "section"); const w4 = el("div", "wrap gutter");
@@ -462,7 +507,7 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
     ai.append(at, cov); ab.append(ai);
 
     const foot = el("p", "foot gutter", readSet.size ? readSet.size + " méditation" + (readSet.size > 1 ? "s" : "") + " lue" + (readSet.size > 1 ? "s" : "") + " sur ce téléphone" : "Aux pieds du Grand Roi");
-    main.append(hero, s2, s3, s4, ab, foot);
+    main.append(...[hero, s2, sf, s3, s4, ab, foot].filter(Boolean));
     document.title = "Aux pieds du Grand Roi";
     window.scrollTo(0, 0);
   }
@@ -604,6 +649,73 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
     });
   }
 
+  // the words of every message, for the search (built on the first search, then kept)
+  let TEXTS = null;
+  function textIndex() {
+    if (!TEXTS) TEXTS = entries.map(e => { const d = document.createElement("template"); d.innerHTML = e.body.replace(/<\/(p|h3|li|ul|blockquote|aside)>|<br>/g, "$& "); const t = d.content.textContent.replace(/\s+/g, " "); return { t, f: fold(t) }; });
+    return TEXTS;
+  }
+  function snippet(t, at, n) {
+    let a = Math.max(0, at - 70), b = Math.min(t.length, at + n + 90);
+    if (a > 0) a = t.indexOf(" ", a) + 1; if (b < t.length) b = t.lastIndexOf(" ", b);
+    const sp = el("span", "snip");
+    sp.append((a > 0 ? "… " : "") + t.slice(a, at), el("mark", null, t.slice(at, at + n)), t.slice(at + n, b) + (b < t.length ? " …" : ""));
+    return sp;
+  }
+
+  // ---- Share a day, and the day's verse as an image ----
+  const dayUrl = (e) => location.origin + location.pathname + "#jour-" + e.k;
+  async function shareDay(e) {
+    const url = dayUrl(e), text = cap(label(e)) + " · " + e.titre + " · Aux pieds du Grand Roi";
+    if (navigator.share) { try { await navigator.share({ title: e.titre, text, url }); } catch (x) {} return; }
+    try { await navigator.clipboard.writeText(text + "\n" + url); toast("Lien copié"); } catch (x) { prompt("Copiez ce lien :", url); }
+  }
+  const CROWN = { body: new Path2D("M6 22 L15 34 L27 16 L39 34 L48 22 L45 42 H9 Z"), cross: new Path2D("M27 2 V12 M22 6.5 H32") };
+  function wrap(ctx, text, width) {
+    const words = text.split(" "), lines = []; let line = "";
+    for (const w of words) { const t = line ? line + " " + w : w; if (ctx.measureText(t).width > width && line) { lines.push(line); line = w; } else line = t; }
+    if (line) lines.push(line); return lines;
+  }
+  async function verseImage(e) {
+    const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+    const x = c.getContext("2d");
+    try { await Promise.all(['italic 400 40px "EB Garamond"', '600 30px "Cinzel"', '500 30px "Cinzel"'].map(f => document.fonts.load(f))); } catch (z) {}
+    const g = x.createRadialGradient(W * 0.3, 0, 50, W * 0.5, H * 0.4, H); g.addColorStop(0, "#2a2d33"); g.addColorStop(0.5, "#1f2226"); g.addColorStop(1, "#17181b");
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    for (const side of [0, 1]) for (let i = 0; i < 66; i += 14) { x.fillStyle = "#4a2514"; x.fillRect(side ? W - 66 + i : i, 0, 10, H); x.fillStyle = "#2c150b"; x.fillRect(side ? W - 66 + i + 10 : i + 10, 0, 4, H); }
+    const gold = "#d0b570"; x.textAlign = "center"; x.fillStyle = gold;
+    const spaced = (t, px, wt, y, ls) => { x.font = wt + " " + px + 'px "Cinzel", Georgia, serif'; if ("letterSpacing" in x) x.letterSpacing = ls + "px"; x.fillText(t, W / 2, y); if ("letterSpacing" in x) x.letterSpacing = "0px"; };
+    spaced("AUX PIEDS DU GRAND ROI", 30, 600, 150, 7);
+    x.save(); x.translate(W / 2 - 40, 190); x.scale(80 / 54, 80 / 54); x.fill(CROWN.body); x.fillRect(9, 44, 36, 4);
+    for (const [cx, cy] of [[6, 21], [48, 21], [27, 15]]) { x.beginPath(); x.arc(cx, cy, 2.6, 0, 7); x.fill(); }
+    x.strokeStyle = gold; x.lineWidth = 2.6; x.lineCap = "round"; x.stroke(CROWN.cross); x.restore();
+    spaced(label(e).toUpperCase(), 28, 500, 345, 8);
+    x.fillStyle = gold; x.fillRect(W / 2 - 90, 380, 180, 2);
+    const verse = "« " + (e.v || epiText(e) || e.titre) + " »";
+    let px = 62, lines;
+    for (; px >= 30; px -= 2) { x.font = "italic 400 " + px + 'px "EB Garamond", Georgia, serif'; lines = wrap(x, verse, W - 260); if (lines.length * px * 1.38 <= 640) break; }
+    x.fillStyle = "#f1ead8"; const lh = px * 1.38, top = 455 + (640 - lines.length * lh) / 2 + px;
+    lines.forEach((l, i) => x.fillText(l, W / 2, top + i * lh));
+    x.fillStyle = gold; spaced((e.vr || e.texte).toUpperCase(), 30, 500, 1160, 5);
+    x.fillStyle = "#c9bfa6"; spaced("PASTEUR EUGÈNE MASSA · EUGENEMASSA.COM", 24, 500, 1250, 5);
+    return new Promise(r => c.toBlob(r, "image/png"));
+  }
+  async function openVerseImage(e) {
+    openDlg("IMAGE DU VERSET", async (body) => {
+      body.append(el("p", "small", "Préparation de l'image…"));
+      const blob = await verseImage(e); body.textContent = "";
+      const url = URL.createObjectURL(blob), img = el("img", "verse-img"); img.src = url; img.alt = "Le verset du " + label(e) + " en image";
+      const file = new File([blob], "verset-" + e.k + ".png", { type: "image/png" });
+      const acts = el("div", "actions");
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        const b = el("button", "btn gold", "Partager l'image"); b.type = "button";
+        b.addEventListener("click", () => navigator.share({ files: [file], text: dayUrl(e) }).catch(() => {})); acts.append(b);
+      }
+      const dl = el("a", "btn line", "Enregistrer l'image"); dl.href = url; dl.download = file.name; acts.append(dl);
+      body.append(img, acts, el("p", "small", "À partager sur WhatsApp, Facebook ou en statut. Le lien du site figure sur l'image."));
+    });
+  }
+
   function renderDay(k) {
     const e = byKey[k]; if (!e) return;
     current = k; store("apgr-last", k);
@@ -619,7 +731,31 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
       a.innerHTML = '<svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg>';
       a.append(document.createTextNode("Écouter le Pasteur Eugène Massa"));
       bi.append(a);
+      // his voice plays here, in the page (the video only loads when asked for)
+      const id = (/youtu\.be\/([A-Za-z0-9_-]{11})/.exec(e.yt) || [])[1];
+      if (id) a.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        const open = bi.querySelector(".player");
+        if (open) { open.remove(); a.lastChild.textContent = "Écouter le Pasteur Eugène Massa"; return; }
+        const box = el("div", "player"), f = document.createElement("iframe");
+        f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&playsinline=1&rel=0&modestbranding=1";
+        f.title = "Le Pasteur Eugène Massa · " + e.titre; f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true;
+        box.append(f); a.after(box); a.lastChild.textContent = "Fermer le lecteur";
+      });
     }
+    const da = el("div", "dacts");
+    const ICON = { star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.8 6.6 19.6l1.1-6-4.5-4.2 6.1-.8z"/></svg>',
+      share: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg>',
+      image: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>' };
+    const mkAct = (icon, txt, fn) => { const b = el("button", "dact"); b.type = "button"; b.innerHTML = icon; b.append(el("span", null, txt)); b.addEventListener("click", fn); da.append(b); return b; };
+    const fav = mkAct(ICON.star, favSet.has(k) ? "Dans mes méditations" : "Garder", () => {
+      const on = toggleFav(k); fav.setAttribute("aria-pressed", on ? "true" : "false"); fav.lastChild.textContent = on ? "Dans mes méditations" : "Garder";
+      toast(on ? "Ajoutée à « Mes méditations »" : "Retirée de « Mes méditations »");
+    });
+    fav.setAttribute("aria-pressed", favSet.has(k) ? "true" : "false");
+    mkAct(ICON.share, "Partager", () => shareDay(e));
+    if (e.epi) mkAct(ICON.image, "Image du verset", () => openVerseImage(e));
+    bi.append(da);
     band.append(bi);
     const read = el("article", "read gutter"); const col = el("div", "col");
     if (e.epi) { const ep = el("div", "epi"); ep.innerHTML = e.epi; col.append(ep); }
