@@ -698,7 +698,7 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
     x.fillStyle = "#f1ead8"; const lh = px * 1.38, top = 455 + (640 - lines.length * lh) / 2 + px;
     lines.forEach((l, i) => x.fillText(l, W / 2, top + i * lh));
     x.fillStyle = gold; spaced((e.vr || e.texte).toUpperCase(), 30, 500, 1160, 5);
-    x.fillStyle = "#c9bfa6"; spaced("PASTOR EUGÈNE MASSA · EUGENEMASSA.COM", 24, 500, 1250, 5);
+    x.fillStyle = "#c9bfa6"; spaced("EUGENEMASSA.COM", 26, 500, 1250, 6);
     return new Promise(r => c.toBlob(r, "image/png"));
   }
   async function openVerseImage(e) {
