@@ -196,6 +196,12 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
 }
 .listen svg { width: 12px; height: 13px; fill: currentColor; }
 .listen:hover { background: #e0c886; }
+.listens { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.listen { border: 0; cursor: pointer; }
+.listen.ghost { background: transparent; color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+.listen.ghost:hover { background: rgba(208, 181, 112, 0.12); }
+.aplayer { width: min(520px, 100%); margin-top: 6px; }
+.aplayer audio { width: 100%; display: block; }
 
 /* Reading column */
 .read { max-width: 760px; margin: 0 auto; padding-block: 28px 40px; }
@@ -729,17 +735,39 @@ const PLAYER = { f: null, state: -1, resume: false };  // the day's video, when 
     date.append(b, el("span", null, MOIS[e.m - 1]));
     const rule = el("div", "rule"); rule.append(el("i"));
     bi.append(date, rule, el("h1", null, e.titre), el("p", "ref", e.texte));
+    const row = el("div", "listens"); bi.append(row);
+    if (e.au && e.au.startsWith("https://")) {
+      // his voice alone: keeps playing with the screen off or in another app, with lock-screen controls
+      const b = el("button", "listen"); b.type = "button";
+      b.innerHTML = '<svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg>';
+      b.append(document.createTextNode("Écouter (audio)"));
+      row.append(b);
+      b.addEventListener("click", () => {
+        const open = bi.querySelector(".aplayer");
+        if (open) { open.querySelector("audio").pause(); open.remove(); b.lastChild.textContent = "Écouter (audio)"; return; }
+        const box = el("div", "aplayer"), au = document.createElement("audio");
+        au.controls = true; au.preload = "auto"; au.src = e.au;
+        box.append(au); row.after(box); b.lastChild.textContent = "Fermer l'audio";
+        if ("mediaSession" in navigator) try {
+          navigator.mediaSession.metadata = new MediaMetadata({ title: e.titre, artist: "Pasteur Eugène Massa", album: "Aux pieds du Grand Roi",
+            artwork: [{ src: new URL("icons/icon-512.png", location.href).href, sizes: "512x512", type: "image/png" }] });
+          navigator.mediaSession.setActionHandler("seekbackward", () => { au.currentTime = Math.max(0, au.currentTime - 15); });
+          navigator.mediaSession.setActionHandler("seekforward", () => { au.currentTime = Math.min(au.duration || 1e9, au.currentTime + 15); });
+        } catch (_) {}
+        au.play().catch(() => {});
+      });
+    }
     if (e.yt && e.yt.startsWith("https://")) {
-      const a = el("a", "listen"); a.href = e.yt; a.target = "_blank"; a.rel = "noopener";
+      const a = el("a", e.au ? "listen ghost" : "listen"); a.href = e.yt; a.target = "_blank"; a.rel = "noopener";
       a.innerHTML = '<svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg>';
-      a.append(document.createTextNode("Écouter le Pasteur Eugène Massa"));
-      bi.append(a);
+      a.append(document.createTextNode(e.au ? "Vidéo" : "Écouter le Pasteur Eugène Massa"));
+      row.append(a);
       // his voice plays here, in the page (the video only loads when asked for)
       const id = (/youtu\.be\/([A-Za-z0-9_-]{11})/.exec(e.yt) || [])[1];
       if (id) a.addEventListener("click", (ev) => {
         ev.preventDefault();
         const open = bi.querySelector(".player");
-        if (open) { open.remove(); PLAYER.f = null; a.lastChild.textContent = "Écouter le Pasteur Eugène Massa"; return; }
+        if (open) { open.remove(); PLAYER.f = null; a.lastChild.textContent = e.au ? "Vidéo" : "Écouter le Pasteur Eugène Massa"; return; }
         const box = el("div", "player"), f = document.createElement("iframe");
         f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=" + encodeURIComponent(location.origin);
         f.title = "Le Pasteur Eugène Massa · " + e.titre; f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true;
@@ -748,7 +776,7 @@ const PLAYER = { f: null, state: -1, resume: false };  // the day's video, when 
           f.contentWindow.postMessage(JSON.stringify({ event: "command", func: "addEventListener", args: ["onStateChange"], id: 1 }), "*");
         } catch (_) {} });
         PLAYER.f = f; PLAYER.state = -1; PLAYER.resume = false;
-        box.append(f); a.after(box); a.lastChild.textContent = "Fermer le lecteur";
+        box.append(f); row.after(box); a.lastChild.textContent = "Fermer le lecteur";
       });
     }
     const da = el("div", "dacts");
