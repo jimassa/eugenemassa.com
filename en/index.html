@@ -454,7 +454,7 @@ const PLAYER = { f: null, state: -1, resume: false };  // the day's video, when 
     b1.innerHTML = '<svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg>';
     b1.append(document.createTextNode("Read today's meditation"));
     acts.append(b1);
-    if (last && byKey[last] && last !== tk) { const b2 = el("a", "btn ghost", "Continue from " + label(byKey[last])); b2.href = "#jour-" + last; acts.append(b2); }
+    if (last && byKey[last] && last !== tk && !readSet.has(last)) { const b2 = el("a", "btn ghost", "Continue from " + label(byKey[last])); b2.href = "#jour-" + last; acts.append(b2); }
     ht.append(acts); hi.append(ht); hero.append(hi);
 
     const s2 = el("section", "section"); const w2 = el("div", "wrap gutter");
