@@ -200,8 +200,16 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
 .listen { border: 0; cursor: pointer; }
 .listen.ghost { background: transparent; color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
 .listen.ghost:hover { background: rgba(208, 181, 112, 0.12); }
-.aplayer { width: min(520px, 100%); margin-top: 6px; }
-.aplayer audio { width: 100%; display: block; }
+.adock { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 35;
+  width: min(560px, calc(100% - 20px)); display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px;
+  background: var(--set-deep); color: #f1ead8; border: 1px solid #4a4335; border-radius: 16px; padding: 8px 8px 8px 14px; box-shadow: 0 10px 28px rgba(0,0,0,0.35); }
+.adock-t { min-width: 0; font: 600 13.5px var(--f-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.adock-t span { font-weight: 400; color: var(--gold); margin-left: 8px; }
+.adock-x { border: 0; background: transparent; color: #f1ead8; font: 400 24px/1 var(--f-ui); width: 36px; height: 36px; border-radius: 50%; cursor: pointer; }
+.adock-x:hover { background: rgba(255,255,255,0.08); }
+.adock audio { grid-column: 1 / -1; width: 100%; height: 40px; display: block; }
+body.has-dock { padding-bottom: 110px; }
+body.has-dock .toast { bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
 
 /* Reading column */
 .read { max-width: 760px; margin: 0 auto; padding-block: 28px 40px; }
@@ -737,17 +745,22 @@ const PLAYER = { f: null, state: -1, resume: false };  // the day's video, when 
     bi.append(date, rule, el("h1", null, e.titre), el("p", "ref", e.texte));
     const row = el("div", "listens"); bi.append(row);
     if (e.au && e.au.startsWith("https://")) {
-      // his voice alone: keeps playing with the screen off or in another app, with lock-screen controls
+      // his voice alone, in a bar docked at the bottom of the screen: it stays in reach while reading,
+      // keeps playing from one day to another, with the screen off or in another app (lock-screen controls)
       const b = el("button", "listen"); b.type = "button";
       b.innerHTML = '<svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg>';
       b.append(document.createTextNode("Écouter (audio)"));
       row.append(b);
       b.addEventListener("click", () => {
-        const open = bi.querySelector(".aplayer");
-        if (open) { open.querySelector("audio").pause(); open.remove(); b.lastChild.textContent = "Écouter (audio)"; return; }
-        const box = el("div", "aplayer"), au = document.createElement("audio");
-        au.controls = true; au.preload = "auto"; au.src = e.au;
-        box.append(au); row.after(box); b.lastChild.textContent = "Fermer l'audio";
+        let dock = document.getElementById("adock");
+        if (dock && dock.dataset.k === e.k) { const au = dock.querySelector("audio"); if (au.paused) au.play().catch(() => {}); return; }
+        if (dock) { dock.querySelector("audio").pause(); dock.remove(); }
+        dock = el("div", "adock"); dock.id = "adock"; dock.dataset.k = e.k;
+        const t = el("div", "adock-t"); t.append(el("b", null, e.titre), el("span", null, "Pasteur Eugène Massa"));
+        const x = el("button", "adock-x", "×"); x.type = "button"; x.setAttribute("aria-label", "Fermer l'audio");
+        const au = document.createElement("audio"); au.controls = true; au.preload = "auto"; au.src = e.au;
+        x.addEventListener("click", () => { au.pause(); dock.remove(); document.body.classList.remove("has-dock"); });
+        dock.append(t, x, au); document.body.append(dock); document.body.classList.add("has-dock");
         if ("mediaSession" in navigator) try {
           navigator.mediaSession.metadata = new MediaMetadata({ title: e.titre, artist: "Pasteur Eugène Massa", album: "Aux pieds du Grand Roi",
             artwork: [{ src: new URL("icons/icon-512.png", location.href).href, sizes: "512x512", type: "image/png" }] });
