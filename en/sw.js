@@ -1,6 +1,6 @@
 // Keeps the reader working offline. The version changes whenever the texts or the page change,
 // so phones fetch the new texts on their next visit.
-const CACHE = "apgr-en-a7cd18de7d";
+const CACHE = "apgr-en-5e37d5066d";
 const FILES = ["./", "index.html", "entries.json", "manifest.webmanifest", "fonts/Cinzel-500.ttf", "fonts/Cinzel-600.ttf", "fonts/EBGaramond-400-italic.ttf", "fonts/EBGaramond-400.ttf", "fonts/EBGaramond-500-italic.ttf", "fonts/EBGaramond-500.ttf", "fonts/EBGaramond-600.ttf", "icons/apple-touch-icon.png", "icons/favicon-32.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
