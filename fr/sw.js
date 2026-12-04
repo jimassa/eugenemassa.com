@@ -1,6 +1,6 @@
 // Keeps the reader working offline. The version changes whenever the texts or the page change,
 // so phones fetch the new texts on their next visit.
-const CACHE = "apgr-dfad6b5b0b";
+const CACHE = "apgr-6bbce26ccb";
 const FILES = ["./", "index.html", "entries.json", "manifest.webmanifest", "fonts/Cinzel-500.ttf", "fonts/Cinzel-600.ttf", "fonts/EBGaramond-400-italic.ttf", "fonts/EBGaramond-400.ttf", "fonts/EBGaramond-500-italic.ttf", "fonts/EBGaramond-500.ttf", "fonts/EBGaramond-600.ttf", "icons/apple-touch-icon.png", "icons/favicon-32.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -21,4 +21,35 @@ self.addEventListener("fetch", (e) => {
     return;
   }
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request)));
+});
+
+const LANG = "fr";
+const MONTHS = LANG === "en"
+  ? ["January","February","March","April","May","June","July","August","September","October","November","December"]
+  : ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+async function todayEntries() {
+  try { const r = await fetch("entries.json", { cache: "no-cache" }); if (r.ok) return await r.json(); } catch (e) {}
+  const hit = await caches.match("entries.json", { ignoreSearch: true });
+  return hit ? hit.json() : [];
+}
+self.addEventListener("push", (e) => {
+  e.waitUntil(todayEntries().catch(() => []).then((list) => {
+    const d = new Date(), k = String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    const x = list.find((y) => y.k === k) || list.find((y) => y.k > k) || null;
+    const day = LANG === "en" ? MONTHS[d.getMonth()] + " " + d.getDate() : (d.getDate() === 1 ? "1er" : d.getDate()) + " " + MONTHS[d.getMonth()];
+    const title = x ? x.titre : (LANG === "en" ? "Today's meditation" : "La méditation du jour");
+    const body = (LANG === "en" ? "Today, " : "Aujourd'hui, ") + day + (x && x.texte ? " · " + x.texte : "");
+    return self.registration.showNotification(title, {
+      body, icon: "icons/icon-192.png", badge: "icons/favicon-32.png", tag: "jour", renotify: true,
+      data: { url: "./" + (x ? "#jour-" + x.k : "") },
+    });
+  }));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || "./", self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((wins) => {
+    for (const w of wins) if (w.url.startsWith(self.registration.scope) && "focus" in w) return w.navigate(url).then((c) => (c || w).focus());
+    return self.clients.openWindow(url);
+  }));
 });

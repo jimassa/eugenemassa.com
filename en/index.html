@@ -267,6 +267,28 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
 :root[data-theme="light"] .plaque2 { background: #fffdf8; border-color: #c9a85a; }
 :root[data-theme="light"] .plaque2 p { color: #1d1c20; }
 :root[data-theme="light"] .plaque2 small { color: #8a6d2c; }
+/* On your phone: install the site and the daily reminder */
+.phone { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: center; border: 1px solid var(--rule); border-radius: 14px; padding: 18px 20px; }
+.phone .ic { width: 52px; height: 52px; border-radius: 12px; background: var(--set-deep); display: grid; place-items: center; }
+.phone .ic svg { width: 30px; height: 28px; }
+.phone p { margin: 0 0 12px; font: 400 17px/1.45 var(--f-read); color: var(--ink); }
+.phone .actions { justify-content: flex-start; margin-top: 0; }
+.btn.line { color: var(--ink); border-color: var(--rule); background: var(--page); }
+.btn.line:hover { border-color: var(--gold); }
+.btn.line svg, .btn.gold svg.bell { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+@media (max-width: 480px) { .phone { grid-template-columns: minmax(0, 1fr); text-align: center; justify-items: center; } .phone .actions { justify-content: center; } }
+.dlg-body { font: 400 18px/1.5 var(--f-read); color: var(--ink); }
+.dlg-body p { margin: 0 0 12px; }
+.dlg-body ol { margin: 0 0 14px; padding-left: 1.4em; }
+.dlg-body li { margin: 0 0 10px; }
+.dlg-body .share { display: inline-block; width: 18px; height: 20px; vertical-align: -3px; stroke: var(--ink); fill: none; stroke-width: 1.8; }
+.dlg-body .small { font: 400 13px/1.5 var(--f-ui); color: var(--ink-soft); }
+.dlg-body label { display: block; font: 600 13px var(--f-ui); color: var(--ink-soft); margin-bottom: 6px; }
+.dlg-body select { font: 500 17px var(--f-ui); color: var(--ink); background: var(--page); border: 1px solid var(--rule); border-radius: 10px; padding: 9px 12px; min-height: 44px; margin-bottom: 14px; }
+.dlg-body .actions { justify-content: flex-start; margin: 4px 0 12px; }
+.dlg-body .status { min-height: 1.5em; font: 500 14px/1.5 var(--f-ui); color: var(--done); }
+.dlg-body .status.err { color: #b4532a; }
+
 /* Light / dark switch: the icon shows the mode you would switch to */
 #b-theme .i-sun { display: none; }
 :root[data-theme="dark"] #b-theme .i-sun { display: block; }
@@ -322,6 +344,13 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
     <div class="panel-head"><h2 id="sheet-title">CALENDAR</h2><div class="head-btns"><button class="go-today" type="button" id="b-gotoday">Today</button><button class="close" type="button" id="b-close">Close</button></div></div>
     <div class="mtabs" id="mtabs" role="group" aria-label="Months"></div>
     <ol class="days" id="days"></ol>
+  </div>
+</div>
+
+<div class="sheet" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+  <div class="panel gutter">
+    <div class="panel-head"><h2 id="dlg-title"></h2><div class="head-btns"><button class="close" type="button" id="dlg-close">Close</button></div></div>
+    <div class="dlg-body" id="dlg-body"></div>
   </div>
 </div>
 
@@ -391,7 +420,9 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
       const e = byKey[keyOf(d)]; if (!e) continue;
       const li = el("li"); li.append(dayRow(e, JOURS[d.getDay()] + " " + label(e))); wk.append(li);
     }
-    w2.append(wk); s2.append(w2);
+    w2.append(wk);
+    const sp = phoneSection(); if (sp) w2.append(sp);
+    s2.append(w2);
 
     const s3 = el("section", "section"); const w3 = el("div", "wrap gutter");
     w3.append(el("h2", "h", "FIND A MEDITATION"));
@@ -435,6 +466,143 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
     main.append(hero, s2, s3, s4, ab, foot);
     document.title = "At the Feet of the Great King";
     window.scrollTo(0, 0);
+  }
+
+  // ---- On your phone: install the site, and a daily reminder (push, sent by the « rappels » worker) ----
+  const LANG = "en";
+  const PUSH = { url: "", key: "" };  // filled in by build_site.py once the reminder service is online
+  const ua = navigator.userAgent;
+  const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/.test(ua);
+  const installed = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const onSite = "serviceWorker" in navigator && /^(https:\/\/(www\.)?eugenemassa\.com|http:\/\/localhost(:\d+)?)$/.test(location.origin);
+  const pushOk = () => PUSH.url && "PushManager" in window && "Notification" in window;
+  let installEvt = null;
+  window.addEventListener("beforeinstallprompt", (ev) => { ev.preventDefault(); installEvt = ev; });
+  window.addEventListener("appinstalled", () => { installEvt = null; refreshPhone(); });
+  function refreshPhone() { const old = document.querySelector(".phone"); if (!old) return; const n = phoneSection(); if (n) old.replaceWith(n); else old.remove(); }
+  const SHARE_SVG = '<svg class="share" viewBox="0 0 20 22" aria-hidden="true"><path d="M10 14V2M6 5.5 10 1.5l4 4M5 9H3v11h14V9h-2"/></svg>';
+  const BELL_SVG = '<svg class="bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></svg>';
+  const DL_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>';
+
+  function phoneSection() {
+    if (!onSite) return null;
+    const canInstall = !installed();
+    if (!canInstall && !pushOk()) return null;
+    const box = el("div", "phone"); box.style.marginTop = "22px";
+    const ic = el("div", "ic"); ic.innerHTML = $("brand").querySelector("svg").outerHTML; box.append(ic);
+    const tx = el("div");
+    const time = store("apgr-en-rappel");
+    tx.append(el("p", null, canInstall
+      ? (pushOk() ? "Add “At the Feet of the Great King” to your phone's home screen, and get a reminder each morning for the day's meditation."
+                  : "Add “At the Feet of the Great King” to your phone's home screen: it opens like an app, even offline.")
+      : "Get a daily reminder for the meditation, at the time you choose."));
+    const acts = el("div", "actions");
+    if (canInstall) {
+      const b = el("button", "btn gold"); b.type = "button"; b.innerHTML = DL_SVG; b.querySelector("svg").style.cssText = "width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2";
+      b.append(document.createTextNode("Install on my phone")); b.addEventListener("click", doInstall); acts.append(b);
+    }
+    if (pushOk()) {
+      const b = el("button", "btn " + (canInstall ? "line" : "gold")); b.type = "button"; b.innerHTML = BELL_SVG;
+      b.append(document.createTextNode(time ? "Reminder at " + time : "Daily reminder")); b.addEventListener("click", openReminder); acts.append(b);
+    }
+    tx.append(acts); box.append(tx);
+    return box;
+  }
+
+  function openDlg(title, fill) {
+    $("dlg-title").textContent = title; const body = $("dlg-body"); body.textContent = ""; fill(body);
+    $("dlg").hidden = false; document.body.style.overflow = "hidden"; $("dlg-close").focus();
+  }
+  function closeDlg() { $("dlg").hidden = true; document.body.style.overflow = ""; refreshPhone(); }
+  $("dlg-close").addEventListener("click", closeDlg);
+  $("dlg").addEventListener("click", (ev) => { if (ev.target === $("dlg")) closeDlg(); });
+  $("dlg").addEventListener("keydown", (ev) => { if (ev.key === "Escape") closeDlg(); });
+  const steps = (body, items) => { const ol = el("ol"); items.forEach((h) => { const li = el("li"); li.innerHTML = h; ol.append(li); }); body.append(ol); };
+
+  async function doInstall() {
+    if (installEvt) {  // Android and computers with Chrome or Edge: the browser's own install window
+      const ev = installEvt; installEvt = null; ev.prompt();
+      try { await ev.userChoice; } catch (e) {}
+      return;
+    }
+    openDlg("INSTALL ON MY PHONE", (body) => {
+      if (isIOS) {
+        steps(body, ["In Safari, tap the Share button " + SHARE_SVG + " (at the bottom of the screen, or at the top on iPad).",
+          "Scroll down and choose <b>“Add to Home Screen”</b>.",
+          "Tap <b>“Add”</b>. The crown icon appears with your apps."]);
+        if (pushOk()) body.append(el("p", "small", "Then open the site from that icon to turn on the daily reminder."));
+      } else if (isAndroid) {
+        steps(body, ["Open the browser menu (the three dots ⋮ at the top right).",
+          "Choose <b>“Install app”</b> or <b>“Add to Home screen”</b>.",
+          "Confirm. The crown icon appears with your apps."]);
+      } else {
+        steps(body, ["On a phone: open eugenemassa.com in the phone's browser, then tap this same button.",
+          "On a computer, with Chrome or Edge: click the install icon at the right of the address bar.",
+          "With Safari on a Mac: File menu, then <b>“Add to Dock”</b>."]);
+      }
+      body.append(el("p", "small", "Once opened, the site also works offline."));
+    });
+  }
+
+  const b64bytes = (s) => { const b = atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)); return Uint8Array.from(b, (c) => c.charCodeAt(0)); };
+  const swReady = () => Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(() => no(new Error("sw")), 8000))]);
+  async function post(path, data) {
+    const r = await fetch(PUSH.url + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+    if (!r.ok) throw new Error("server " + r.status);
+  }
+
+  function openReminder() {
+    openDlg("DAILY REMINDER", async (body) => {
+      if (isIOS && !installed()) {
+        body.append(el("p", null, "On iPhone and iPad, the reminder works once the site is on the home screen. Add it first, then open it from its icon and come back here."));
+        const b = el("button", "btn gold", "How to add it"); b.type = "button"; b.addEventListener("click", () => { installEvt = null; doInstall(); });
+        const a = el("div", "actions"); a.append(b); body.append(a);
+        return;
+      }
+      if (Notification.permission === "denied") {
+        body.append(el("p", null, "Notifications are blocked for this site. Allow them in the phone's (or browser's) settings, then come back here."));
+        return;
+      }
+      let sub = null; try { sub = await (await swReady()).pushManager.getSubscription(); } catch (e) {}
+      let time = store("apgr-en-rappel");
+      if (time && !sub) { time = null; try { localStorage.removeItem("apgr-en-rappel"); } catch (e) {} }
+      body.append(el("p", null, "Every day, at the time you choose, your phone shows the title of the day's meditation. Tap it to read."));
+      const lab = el("label", null, "Reminder time"); lab.setAttribute("for", "r-time");
+      const sel = el("select"); sel.id = "r-time";
+      for (let h = 5; h <= 22; h++) for (const m of ["00", "30"]) { const v = String(h).padStart(2, "0") + ":" + m; const o = el("option", null, v); o.value = v; sel.append(o); }
+      sel.value = time || "07:00";
+      const st = el("p", "status", time ? "Reminder on, every day at " + time + "." : "");
+      const on = el("button", "btn gold"); on.type = "button"; on.innerHTML = BELL_SVG; on.append(document.createTextNode(time ? "Change the time" : "Turn on the reminder"));
+      const off = el("button", "btn line", "Stop the reminder"); off.type = "button"; off.hidden = !time;
+      const say = (t, err) => { st.textContent = t; st.className = "status" + (err ? " err" : ""); };
+      on.addEventListener("click", async () => {
+        on.disabled = true;
+        try {
+          const perm = await Notification.requestPermission();  // first, straight from the tap (iPhone requires it)
+          if (perm !== "granted") { say("Notifications were not allowed.", true); return; }
+          const reg = await swReady();
+          let s = await reg.pushManager.getSubscription();
+          if (!s) s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64bytes(PUSH.key) });
+          await post("/subscribe", { endpoint: s.endpoint, time: sel.value, zone: Intl.DateTimeFormat().resolvedOptions().timeZone, lang: LANG });
+          store("apgr-en-rappel", sel.value);
+          say("Reminder on, every day at " + sel.value + "."); on.lastChild.textContent = "Change the time"; off.hidden = false;
+        } catch (e) { say("The reminder could not be turned on. Check the connection and try again.", true); }
+        finally { on.disabled = false; }
+      });
+      off.addEventListener("click", async () => {
+        off.disabled = true;
+        try {
+          const s = await (await swReady()).pushManager.getSubscription();
+          if (s) { await post("/unsubscribe", { endpoint: s.endpoint }).catch(() => {}); await s.unsubscribe(); }
+          try { localStorage.removeItem("apgr-en-rappel"); } catch (e) {}
+          say("The reminder is off."); on.lastChild.textContent = "Turn on the reminder"; off.hidden = true;
+        } catch (e) { say("The reminder could not be stopped. Try again.", true); }
+        finally { off.disabled = false; }
+      });
+      const acts = el("div", "actions"); acts.append(on, off);
+      body.append(lab, sel, acts, st, el("p", "small", "Nothing personal is stored: only this phone's technical address for the reminder, the time and the time zone."));
+    });
   }
 
   function renderDay(k) {
