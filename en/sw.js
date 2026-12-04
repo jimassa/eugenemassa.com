@@ -48,8 +48,11 @@ self.addEventListener("push", (e) => {
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
   const url = new URL((e.notification.data && e.notification.data.url) || "./", self.registration.scope).href;
+  // prefer an open window of the installed app (its address carries ?app=1); never a browser tab,
+  // so on a phone with the app installed the meditation opens in the app
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((wins) => {
-    for (const w of wins) if (w.url.startsWith(self.registration.scope) && "focus" in w) return w.navigate(url).then((c) => (c || w).focus());
+    const app = wins.find((w) => w.url.startsWith(self.registration.scope) && new URL(w.url).searchParams.has("app"));
+    if (app) return app.navigate(new URL(url).pathname + "?app=1" + new URL(url).hash).then((c) => (c || app).focus());
     return self.clients.openWindow(url);
   }));
 });
