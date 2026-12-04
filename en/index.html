@@ -236,6 +236,7 @@ body.has-dock .toast { bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
 .nav small { font: 500 11.5px var(--f-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
 .nav span { font: 500 16px/1.3 var(--f-read); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .foot { text-align: center; padding-block: 22px 40px; color: var(--ink-soft); font-size: 12.5px; }
+.foot + .rights { text-align: center; margin: -32px 0 0; padding-bottom: 40px; color: var(--ink-soft); font-size: 11.5px; opacity: 0.8; }
 
 /* Calendar sheet */
 .sheet { position: fixed; inset: 0; z-index: 40; background: rgba(10, 10, 12, 0.55); display: flex; justify-content: center; align-items: flex-end; }
@@ -525,7 +526,7 @@ const PLAYER = { f: null, state: -1, resume: false };  // the day's video, when 
     ai.append(at, cov); ab.append(ai);
 
     const foot = el("p", "foot gutter", readSet.size ? readSet.size + " meditation" + (readSet.size > 1 ? "s" : "") + " read on this phone" : "At the Feet of the Great King");
-    main.append(...[hero, s2, sf, s3, s4, ab, foot].filter(Boolean));
+    main.append(...[hero, s2, sf, s3, s4, ab, foot, el("p", "rights gutter", "© Massa Family · All rights reserved")].filter(Boolean));
     document.title = "At the Feet of the Great King";
     window.scrollTo(0, 0);
   }
@@ -817,7 +818,7 @@ const PLAYER = { f: null, state: -1, resume: false };  // the day's video, when 
     const mk = (x, cls, cap) => { const a = el("a", cls); a.href = "#jour-" + x.k; a.append(el("small", null, cap + " · " + label(x)), el("span", null, x.titre)); return a; };
     nav.append(mk(p, "prev", "← Previous day"), mk(n, "next", "Next day →"));
     const foot = el("p", "foot gutter", "At the Feet of the Great King · Daily meditations by Pastor Eugène Massa");
-    main.append(band, read, nav, foot);
+    main.append(band, read, nav, foot, el("p", "rights gutter", "© Massa Family · All rights reserved"));
     document.title = label(e) + " · " + e.titre + " · At the Feet of the Great King";
     window.scrollTo(0, 0);
     // counted as read once the reader reaches the end of the message
