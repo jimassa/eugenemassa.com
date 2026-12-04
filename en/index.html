@@ -745,12 +745,12 @@ const PLAYER = { f: null, state: -1, resume: false };  // the day's video, when 
     const rule = el("div", "rule"); rule.append(el("i"));
     bi.append(date, rule, el("h1", null, e.titre), el("p", "ref", e.texte));
     const row = el("div", "listens"); bi.append(row);
-    if (e.au && e.au.startsWith("https://")) {
+    if (false) {  /* no audio in English: his voice is in French */
       // his voice alone, in a bar docked at the bottom of the screen: it stays in reach while reading,
       // keeps playing from one day to another, with the screen off or in another app (lock-screen controls)
       const b = el("button", "listen"); b.type = "button";
       b.innerHTML = '<svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg>';
-      b.append(document.createTextNode("Listen (in French)"));
+      b.append(document.createTextNode("Listen"));
       row.append(b);
       b.addEventListener("click", () => {
         let dock = document.getElementById("adock");
@@ -758,12 +758,12 @@ const PLAYER = { f: null, state: -1, resume: false };  // the day's video, when 
         if (dock) { dock.querySelector("audio").pause(); dock.remove(); }
         dock = el("div", "adock"); dock.id = "adock"; dock.dataset.k = e.k;
         const t = el("div", "adock-t"); t.append(el("b", null, e.titre), el("span", null, "Pastor Eugène Massa"));
-        const x = el("button", "adock-x", "×"); x.type = "button"; x.setAttribute("aria-label", "Close the audio");
+        const x = el("button", "adock-x", "×"); x.type = "button"; x.setAttribute("aria-label", "Close");
         const au = document.createElement("audio"); au.controls = true; au.preload = "auto"; au.src = e.au;
         x.addEventListener("click", () => { au.pause(); dock.remove(); document.body.classList.remove("has-dock"); });
         dock.append(t, x, au); document.body.append(dock); document.body.classList.add("has-dock");
         if ("mediaSession" in navigator) try {
-          navigator.mediaSession.metadata = new MediaMetadata({ title: e.titre, artist: "Pastor Eugène Massa", album: "At the Feet of the Great King",
+          navigator.mediaSession.metadata = new MediaMetadata({ title: e.titre, artist: "Pastor Eugène Massa", album: "Aux pieds du Grand Roi",
             artwork: [{ src: new URL("icons/icon-512.png", location.href).href, sizes: "512x512", type: "image/png" }] });
           navigator.mediaSession.setActionHandler("seekbackward", () => { au.currentTime = Math.max(0, au.currentTime - 15); });
           navigator.mediaSession.setActionHandler("seekforward", () => { au.currentTime = Math.min(au.duration || 1e9, au.currentTime + 15); });
