@@ -17,7 +17,8 @@
 <style>html, body { margin: 0; } [hidden] { display: none !important; }</style>
 </head>
 <body>
-<script>try { var t = localStorage.getItem("apgr-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; else document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } catch (e) {}</script>
+<script>
+try { var t = localStorage.getItem("apgr-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; else document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } catch (e) {}</script>
 <style>
 @font-face { font-family: 'Cinzel'; font-style: normal; font-weight: 500; font-display: swap; src: url('fonts/Cinzel-500.ttf') format('truetype'); }
 @font-face { font-family: 'Cinzel'; font-style: normal; font-weight: 600; font-display: swap; src: url('fonts/Cinzel-600.ttf') format('truetype'); }
@@ -375,6 +376,8 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
 </div>
 
 <script>
+const PLAYER = { f: null, state: -1, resume: false };  // the day's video, when open
+
 (function () {
   const MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
   const JOURS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
@@ -501,7 +504,7 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
     const ab = el("section", "about"); const ai = el("div", "wrap gutter about-in");
     const at = el("div");
     at.append(el("h2", null, "LE PROGRAMME"),
-      el("p", null, "« Aux pieds du Grand Roi » était le programme de méditation biblique quotidienne du Pasteur Eugène Massa. Chaque message est transcrit intégralement à partir de ses enregistrements, et le bouton « Écouter » ouvre la vidéo du jour."),
+      el("p", null, "« Aux pieds du Grand Roi » était le programme de méditation biblique quotidienne du Pasteur Eugène Massa. Chaque message est transcrit dans ses propres mots à partir de ses enregistrements ; pour la lecture, l'accueil, l'au revoir et certaines répétitions de la parole ont été retirés, sans rien reformuler. Le bouton « Écouter » ouvre la vidéo du jour, avec le message complet."),
       el("p", "tagline", "ENSEIGNEMENT · ÉDIFICATION · ÉQUIPEMENT · ADORATION"));
     const cov = el("div", "about-cover"); cov.append($("cover-tpl").content.cloneNode(true));
     ai.append(at, cov); ab.append(ai);
@@ -736,10 +739,15 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
       if (id) a.addEventListener("click", (ev) => {
         ev.preventDefault();
         const open = bi.querySelector(".player");
-        if (open) { open.remove(); a.lastChild.textContent = "Écouter le Pasteur Eugène Massa"; return; }
+        if (open) { open.remove(); PLAYER.f = null; a.lastChild.textContent = "Écouter le Pasteur Eugène Massa"; return; }
         const box = el("div", "player"), f = document.createElement("iframe");
-        f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&playsinline=1&rel=0&modestbranding=1";
+        f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=" + encodeURIComponent(location.origin);
         f.title = "Le Pasteur Eugène Massa · " + e.titre; f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true;
+        f.addEventListener("load", () => { try {  // ask the player to report play / pause
+          f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1 }), "*");
+          f.contentWindow.postMessage(JSON.stringify({ event: "command", func: "addEventListener", args: ["onStateChange"], id: 1 }), "*");
+        } catch (_) {} });
+        PLAYER.f = f; PLAYER.state = -1; PLAYER.resume = false;
         box.append(f); a.after(box); a.lastChild.textContent = "Fermer le lecteur";
       });
     }
@@ -841,6 +849,24 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
   $("sheet").addEventListener("click", (ev) => { if (ev.target === $("sheet")) closeCal(); });
   $("sheet").addEventListener("keydown", (ev) => { if (ev.key === "Escape") closeCal(); });
   $("b-size").addEventListener("click", () => { sizeIx = (sizeIx + 1) % SIZES.length; applySize(); store("apgr-size", String(sizeIx)); });
+  // The phone pauses the video when you leave the page (another app, the lock screen); when you come
+  // back, it carries on by itself if it was playing, so there is no need to scroll back up to the player.
+  window.addEventListener("message", (ev) => {
+    const f = PLAYER.f;
+    if (!f || !f.isConnected || ev.source !== f.contentWindow) return;
+    let d; try { d = typeof ev.data === "string" ? JSON.parse(ev.data) : ev.data; } catch (_) { return; }
+    const st = d && (d.event === "onStateChange" ? d.info : d.info && d.info.playerState);
+    if (typeof st === "number") PLAYER.state = st;
+  });
+  document.addEventListener("visibilitychange", () => {
+    const f = PLAYER.f;
+    if (!f || !f.isConnected) return;
+    if (document.hidden) { PLAYER.resume = PLAYER.state === 1; return; }
+    if (!PLAYER.resume) return;
+    PLAYER.resume = false;
+    const play = () => { try { f.contentWindow.postMessage(JSON.stringify({ event: "command", func: "playVideo", args: [] }), "*"); } catch (_) {} };
+    play(); setTimeout(() => { if (PLAYER.state !== 1) play(); }, 700);
+  });
   window.addEventListener("hashchange", route);
 
   fetch("entries.json").then(r => r.json()).then(list => {
