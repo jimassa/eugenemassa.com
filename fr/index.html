@@ -469,7 +469,7 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
 
   // ---- On your phone: install the site, and a daily reminder (push, sent by the « rappels » worker) ----
   const LANG = "fr";
-  const PUSH = { url: "", key: "" };  // filled in by build_site.py once the reminder service is online
+  const PUSH = { url: "https://eugenemassa-rappels.eugenemassa-rappels.workers.dev", key: "BLiTNmEOh8EIdrQnGW7CBMlZUfUbRhPB6LU-8SkfK3KD2epjz-6O1gu9p5WzwAcdvtIjzsLOBxb9lyd_WE89nnc" };  // filled in by build_site.py once the reminder service is online
   const ua = navigator.userAgent;
   const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const isAndroid = /Android/.test(ua);
