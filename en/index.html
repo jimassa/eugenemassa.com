@@ -186,7 +186,7 @@ a.tool { text-decoration: none; font-weight: 600; letter-spacing: 0.06em; }
 .plaque2 { border: 1px solid var(--gold); background: #121316; padding: 18px 22px; text-align: center; }
 .plaque2 p { margin: 0; font: 500 13.5px/1.6 var(--f-brand); letter-spacing: 0.06em; color: #f1ead8; }
 .plaque2 small { display: block; margin-top: 8px; font: 400 11px var(--f-brand); letter-spacing: 0.14em; color: var(--gold); }
-@media (max-width: 640px) { .about-in { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .about-in { grid-template-columns: minmax(0, 1fr); } .about-cover { display: none; } }  /* on a phone the cover would stack below the text as a full screen of decoration */
 
 /* Day band */
 .band { background: var(--set); color: #f1ead8; border-bottom: 1px solid #2f2b24; }
